@@ -1,0 +1,41 @@
+---
+interface Stage {
+  label: string
+  title?: string
+  href?: string
+}
+
+interface Props {
+  stages?: Stage[]
+  label?: string
+}
+
+const defaultStages: Stage[] = [
+  { label: 'Content', title: 'Content — what the text is' },
+  { label: 'LayoutSpec', title: 'LayoutSpec — the typed layout language' },
+  { label: 'PSM', title: 'Paged Stream Model — fully positioned pages' },
+  { label: 'PPS', title: 'Page Presentation Stream — per-page rendering ops' },
+  { label: 'PDF 2.0 · SVG · HTML/EPUB · IDML', title: 'Output artifacts' },
+]
+
+const { stages = defaultStages, label = 'Arrolio paged-media pipeline' } = Astro.props
+---
+
+<div class="pipeline" role="list" aria-label={label}>
+  {
+    stages.map((stage, index) => (
+      <>
+        {index > 0 && <span class="arrow" aria-hidden="true">→</span>}
+        {stage.href ? (
+          <a class="stage" href={stage.href} title={stage.title} role="listitem">
+            {stage.label}
+          </a>
+        ) : (
+          <span class="stage" title={stage.title} role="listitem">
+            {stage.label}
+          </span>
+        )}
+      </>
+    ))
+  }
+</div>

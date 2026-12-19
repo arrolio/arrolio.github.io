@@ -56,6 +56,14 @@ pre {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+:not(pre) > code {
+  background: var(--ar-code-bg);
+  border: 1px solid var(--ar-border);
+  border-radius: 4px;
+  padding: 0.08em 0.32em;
+  font-size: 0.88em;
+}
+
 pre {
   background: var(--ar-code-bg);
   border: 1px solid var(--ar-border);
@@ -63,6 +71,15 @@ pre {
   padding: 1rem 1.25rem;
   overflow-x: auto;
   font-size: 0.9rem;
+  margin: 1rem 0;
+  line-height: 1.5;
+}
+
+pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
 }
 
 .site-header {
@@ -109,8 +126,13 @@ pre {
   color: var(--ar-fg);
 }
 
-.site-nav a:hover {
+.site-nav a:hover,
+.site-nav a.active {
   color: var(--ar-stream);
+}
+
+.site-nav a.active {
+  font-weight: 600;
 }
 
 .site-main {
@@ -127,6 +149,18 @@ pre {
   font-size: 0.85rem;
   color: var(--ar-muted);
   text-align: center;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1rem;
+  margin-top: 0.5rem;
 }
 
 .hero {
@@ -232,6 +266,15 @@ pre {
   padding: 0.35rem 0.85rem;
 }
 
+a.stage {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.stage:hover {
+  border-color: var(--ar-stream);
+}
+
 .pipeline .arrow {
   color: var(--ar-muted);
 }
@@ -318,4 +361,202 @@ pre {
 .hero-note {
   font-size: 0.85rem;
   color: var(--ar-muted);
+}
+
+.page-header {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.page-header h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.page-header p.lede {
+  font-size: 1.1rem;
+  color: var(--ar-muted);
+  max-width: 48rem;
+  margin: 0;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ar-stream);
+  margin: 0;
+}
+
+.section-lede {
+  color: var(--ar-muted);
+  max-width: 48rem;
+  margin: 0 0 1rem;
+}
+
+.section-cta {
+  margin: 1.25rem 0 0;
+  font-weight: 600;
+}
+
+a.card-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+a.card-link:hover {
+  border-color: var(--ar-stream);
+}
+
+.card p.card-more,
+.card .card-more {
+  margin-top: 0.65rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ar-stream);
+}
+
+.card-more a {
+  text-decoration: none;
+}
+
+.card-more a:hover {
+  text-decoration: underline;
+}
+
+.model-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.model-header h2 {
+  margin: 0;
+}
+
+.model-index {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ar-stream);
+}
+
+.model-subtitle {
+  font-size: 0.95rem;
+  color: var(--ar-muted);
+  margin: 0;
+}
+
+.spec-list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.spec-list li {
+  margin-bottom: 0.45rem;
+}
+
+.spec-list li:last-child {
+  margin-bottom: 0;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.note {
+  background: var(--ar-card);
+  border-left: 3px solid var(--ar-stream);
+  border-radius: 0 10px 10px 0;
+  padding: 0.85rem 1rem;
+  font-size: 0.92rem;
+}
+
+.note p {
+  margin: 0;
+}
+
+.note p + p {
+  margin-top: 0.5rem;
+}
+
+.code-block {
+  margin: 1rem 0;
+}
+
+.code-caption {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ar-muted);
+  margin-bottom: 0.35rem;
+}
+
+.code-block pre {
+  margin: 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.icon-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.icon-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+}
+
+.icon-chip img {
+  width: 48px;
+  height: 48px;
+  display: block;
+}
+
+.light-chip {
+  background: #ffffff;
+  border: 1px solid #d8dee4;
+  color: #5a6b7a;
+}
+
+.dark-chip {
+  background: #0b1622;
+  border: 1px solid #24405a;
+  color: #9fb1c1;
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    flex-wrap: wrap;
+    padding: 0.85rem 1.25rem;
+  }
+
+  .site-nav {
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .site-main {
+    padding: 2rem 1.25rem 3rem;
+  }
 }

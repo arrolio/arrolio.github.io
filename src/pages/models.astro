@@ -1,0 +1,385 @@
+---
+import Base from '../layouts/Base.astro'
+import Pipeline from '../components/Pipeline.astro'
+
+const psmShape = String.raw`LayoutDocument {
+  document      { id, title, lang, direction }
+  pages         Page[]             media_box, regions: Region[]
+  streams       Stream[]           flow, fragments: Fragment[]
+  anchors       Anchor[]           content range <-> page / box / glyph range
+  structure     StructNode         SSN 2.0 / MathML / FENote
+  annotations   PlacedAnnotation[]
+  diagnostics   Diagnostic[]
+}`
+
+const ppsShape = String.raw`PagePresentation {
+  page       PageRef               number, page_master
+  ops        Op[]                  draw, glyph_text, marked content, annotations
+  resources  { fonts, images, colours, ... }
+}`
+---
+
+<Base
+  title="Models — Content, LayoutSpec, PSM, PPS — Arrolio"
+  description="The four Arrolio models: Content, LayoutSpec, the Paged Stream Model (PSM) and the Page Presentation Stream (PPS), plus front ends, Han annotation lanes, vertical writing and outputs."
+>
+  <header class="page-header">
+    <p class="eyebrow">Models</p>
+    <h1>Four models, one contract</h1>
+    <p class="lede">
+      Arrolio is model-centric: the models are the contract. Every syntax —
+      JSON, the PSM and PPS model languages, XSL-FO, CSS Paged Media, CHAM,
+      IDML — projects into the same four models, and the engine never interprets
+      a foreign syntax.
+    </p>
+  </header>
+
+  <Pipeline />
+
+  <section class="section" id="content">
+    <div class="model-header">
+      <span class="model-index">01 · Input content</span>
+      <h2>Content</h2>
+      <p class="model-subtitle">What the text is</p>
+    </div>
+    <p>
+      Content is the semantic document. It is <strong>presentation-free</strong>
+      — no fonts, sizes, coordinates, colours or pages — so the same content can
+      be laid out by different LayoutSpecs.
+    </p>
+    <ul class="spec-list">
+      <li>
+        <strong>Blocks:</strong> sections, paragraphs, lists, tables, figures,
+        formulas, notes, examples and definitions, with a
+        <em>configurable hierarchy</em> per document, series or collection
+        (for example 部·卷·篇·章·節·段·句, a journal volume·issue·section·article,
+        or a book part·chapter·section).
+      </li>
+      <li>
+        <strong>Inlines:</strong> text, spans, links, cross-references, note
+        references and ruby (sugar for an annotation lane).
+      </li>
+      <li>
+        <strong>Anchored annotations:</strong> first-class ranges over content,
+        with an open kind registry (21 CHAM kinds), payloads (prose, images,
+        structured values), scholar layers and display order. Overlapping and
+        nested ranges are allowed.
+      </li>
+      <li>
+        <strong>Publication structures:</strong> optional Volume → Issue →
+        Section → Article models with byline, affiliations, abstract, keywords,
+        DOI and language.
+      </li>
+    </ul>
+    <p class="hero-note">
+      Invariants: every node has a stable id; every annotation range is checked
+      at compile time; serialization (<code>content.json</code>) is diffable.
+      Content adapters include Metanorma presentation XML, CHAM, HTML/EPUB,
+      IDML stories and native Content JSON.
+    </p>
+  </section>
+
+  <section class="section" id="layoutspec">
+    <div class="model-header">
+      <span class="model-index">02 · Layout language</span>
+      <h2>LayoutSpec</h2>
+      <p class="model-subtitle">How Content becomes pages</p>
+    </div>
+    <p>
+      LayoutSpec is a <strong>typed, declarative, serializable</strong>
+      description of the layout. It is data, not code — the only input the
+      layout engine consumes. XSL-FO 1.1, CSS Paged Media, IDML and the native
+      DSL are front ends that compile into it.
+    </p>
+    <ul class="spec-list">
+      <li>
+        <strong>Page masters:</strong> page size, margins, bleed, named regions
+        (body, before, after, start, end, footnote, annotation, …), columns and
+        an optional <strong>character grid</strong> (字格) with char pitch, line
+        pitch, chars per line and lines per page.
+      </li>
+      <li>
+        <strong>Styles and rules:</strong> content-role or node-type selectors,
+        with page selectors such as <code>:first</code>, <code>:left</code>,
+        <code>:right</code> and <code>:nth</code>.
+      </li>
+      <li>
+        <strong>Streams:</strong> body, footnote, float, annotation and running
+        streams, each targeting a region chain.
+      </li>
+      <li>
+        <strong>Annotation lanes:</strong> over, under, inline-after, margin,
+        marks, interlinear, marker, side-line and annotation lanes, with size
+        ratio, gap, orientation, collision handling and break rules.
+      </li>
+      <li>
+        <strong>Generated content and layers:</strong> counters, string-set,
+        targets, bookmarks, index entries and visibility layers. Hierarchy and
+        publication schemas are configurable per document or series.
+      </li>
+    </ul>
+    <div class="note">
+      <p>
+        The vocabulary is open: a new construct is a schema entry, compiler
+        rules in the relevant front ends and one layout handler — not a change
+        to the engine's core.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="psm">
+    <div class="model-header">
+      <span class="model-index">03 · Layout model</span>
+      <h2>PSM — Paged Stream Model</h2>
+      <p class="model-subtitle">Fully positioned pages</p>
+    </div>
+    <p>
+      The PSM is the layout model — the IR between the layout engine and every
+      renderer. <strong>Paged and stream:</strong> the stream is the unbounded,
+      ordered input to fragmentation; pages are the finite, two-dimensional
+      output; <strong>fragments</strong> are the join.
+    </p>
+    <div class="code-block">
+      <div class="code-caption">Shape</div>
+      <pre><code>{psmShape}</code></pre>
+    </div>
+    <ul class="spec-list">
+      <li>
+        <strong>Pages and regions:</strong> page number, page master, media,
+        crop and bleed boxes, rotation, and named regions carrying the boxes.
+      </li>
+      <li>
+        <strong>Boxes → lines → runs:</strong> a <code>TextBlock</code> holds
+        <code>Line</code>s (baseline, size, alignment), which hold runs:
+        <code>TextRun</code> (font, size, glyphs or text, advances, offsets,
+        direction ltr/rtl/ttb, orientation upright/rotated), plus
+        <code>InlineBox</code>, <code>PathRun</code>, <code>ImageRun</code> and
+        the <code>Image</code>, <code>Path</code>, <code>Table</code> and
+        <code>Group</code> boxes.
+      </li>
+      <li>
+        <strong>Streams and fragments:</strong> body, footnote, float,
+        annotation and running flows. Each <code>Fragment</code> records its
+        page, region, item range and break kind (page, column, region or none).
+      </li>
+      <li>
+        <strong>Anchors:</strong> a content range (node, offset range) tied to
+        a page, box and optionally a glyph range — for links, cross-references,
+        annotation placement, tagging and actual text.
+      </li>
+      <li>
+        <strong>Structure tree:</strong> semantic nodes over boxes in the PDF
+        2.0 standard structure namespace (SSN 2.0), MathML or FENote, with
+        <code>ActualText</code>, <code>Alt</code>, language and reading order.
+      </li>
+      <li>
+        <strong>Placed annotations:</strong> annotation id, kind, layer,
+        anchor, base range, lane, rectangle, orientation and continuation.
+      </li>
+      <li>
+        <strong>CharacterGrid:</strong> char pitch, line pitch, chars per line
+        and lines per page (字格/行格), on the page and on text blocks.
+      </li>
+      <li>
+        <strong>Run decorations:</strong> side-lines (專名號, 書名號),
+        emphasis dots (著重號), underline, overline and wavy lines.
+      </li>
+      <li>
+        <strong>Diagnostics:</strong> the loss ledger — typed codes, severity,
+        message and source. Never a silent drop.
+      </li>
+    </ul>
+    <p class="hero-note">
+      Geometry: page space in points (1/72 in), origin at the top-left of the
+      media box, x → and y ↓. Every coordinate is resolved; the renderer makes
+      no layout decision. Every box belongs to exactly one region and every
+      region to one page; stream ranges are contiguous; ids are stable.
+      <code>layout.json</code> is the canonical golden format.
+    </p>
+  </section>
+
+  <section class="section" id="pps">
+    <div class="model-header">
+      <span class="model-index">04 · Rendering model</span>
+      <h2>PPS — Page Presentation Stream</h2>
+      <p class="model-subtitle">Per-page operations</p>
+    </div>
+    <p>
+      The rendering model is not the PDF model. It is the per-page presentation
+      — the ordered operations that draw one PSM page, produced by a
+      <strong>pure lowering</strong> from that page.
+    </p>
+    <div class="code-block">
+      <div class="code-caption">Shape</div>
+      <pre><code>{ppsShape}</code></pre>
+    </div>
+    <h3>Ops</h3>
+    <ul class="spec-list">
+      <li>
+        <code>Draw</code> — a shape, path or raster image (the eikogram drawing
+        body).
+      </li>
+      <li>
+        <code>GlyphText(GlyphRun)</code> — glyph-level text with a font
+        resource, glyph ids or text, per-glyph advances and offsets, direction,
+        orientation and baseline.
+      </li>
+      <li>
+        <code>BeginMarkedContent(tag, mcid, struct_id)</code> /
+        <code>EndMarkedContent</code> — the semantic overlay, tied to PSM
+        structure ids and anchors.
+      </li>
+      <li>
+        <code>BeginAnnotation(link | field | …)</code> /
+        <code>EndAnnotation</code> — links and form fields from PSM placed
+        annotations.
+      </li>
+    </ul>
+    <h3>GlyphRun and resources</h3>
+    <p>
+      A <code>GlyphRun</code> carries the font resource reference, glyph
+      ids/text, per-glyph advances and offsets, direction (ltr, rtl, ttb),
+      orientation (upright or rotated) and the baseline. Fonts stay symbolic
+      until output: <code>resources</code> holds fonts (name, program, widths,
+      ToUnicode, subset, embedded), images (format, ref, width, height) and
+      colours.
+    </p>
+    <div class="note">
+      <p>
+        PPS is a pure function of the PSM page: no measurement, no line
+        breaking, no layout decisions. Every marked-content op refers to a
+        structure id from the PSM, and the PDF writer never invents semantics.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="front-ends">
+    <h2>Front ends and inputs</h2>
+    <p class="section-lede">
+      Every syntax is a projection into the models. A construct a front end
+      cannot express emits a typed diagnostic — never a silent drop.
+    </p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>What it carries</th>
+            <th>Projects into</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>XSL-FO 1.1</strong></td>
+            <td>FOP / Antenna House vocabulary; bundled content and formatting</td>
+            <td>Content + LayoutSpec</td>
+          </tr>
+          <tr>
+            <td><strong>CSS Paged Media</strong></td>
+            <td>HTML/XHTML content and CSS paged-media styles (evaluator: parse, cascade, computed values, paged semantics)</td>
+            <td>LayoutSpec, paired with Content</td>
+          </tr>
+          <tr>
+            <td><strong>CHAM</strong></td>
+            <td>Hanology annotated texts: marker ranges, 21 annotation kinds, scholar layers, configurable hierarchy</td>
+            <td>Content</td>
+          </tr>
+          <tr>
+            <td><strong>Native DSL / LayoutSpec YAML</strong></td>
+            <td>Any Content plus declarative layout rules</td>
+            <td>LayoutSpec</td>
+          </tr>
+          <tr>
+            <td><strong>IDML</strong></td>
+            <td>Stories and spreads: content plus template model</td>
+            <td>Content + LayoutSpec</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="han-vertical">
+    <h2>Han annotations and vertical writing</h2>
+    <p class="section-lede">
+      Han-style annotations and vertical writing are first-class parts of the
+      model, not add-ons: annotations are anchored ranges laid out in lanes,
+      and writing mode is a model value that flows from LayoutSpec into PSM
+      geometry.
+    </p>
+    <div class="split">
+      <div class="card">
+        <h3>Annotation lanes</h3>
+        <ul class="spec-list">
+          <li>ruby, furigana, 注音 and pinyin — the <code>over</code> lane (beside the base in vertical writing)</li>
+          <li>雙行小注 / 夾注 — the <code>inline-after</code> lane, two sub-columns that wrap and split with their base</li>
+          <li>眉批 / 旁批 — the <code>margin</code> lane, collision-stacked, staying on the anchor's page</li>
+          <li>評點 / 圈點 and 著重號 — per-glyph <code>marks</code></li>
+          <li>校勘 collation — the <code>interlinear</code> lane</li>
+          <li>專名號 / 書名號 — straight or wavy <code>side-line</code> decorations</li>
+          <li>scholar commentary layers — visibility sets that become PDF OCG layers</li>
+          <li>annotation bodies flow in their own stream to the page margin or bottom</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Vertical writing</h3>
+        <ul class="spec-list">
+          <li>writing modes <code>lr_tb</code>, <code>rl_tb</code>, <code>tb_rl</code> (CJK vertical) and <code>tb_lr</code></li>
+          <li>UAX #50 text orientation (<code>mixed</code> / <code>upright</code>), OpenType vertical forms and metrics (<code>vert</code>, <code>vrt2</code>, <code>vmtx</code>, <code>VORG</code>)</li>
+          <li>tate-chu-yoko, ruby, emphasis marks, kinsoku shori, hanging punctuation and punctuation compression (標點擠壓)</li>
+          <li>CharacterGrid (字格/行格) and vertical page numbers</li>
+          <li>anchors, lanes and regions work in both orientations</li>
+        </ul>
+      </div>
+    </div>
+    <p class="hero-note">
+      See design docs 09 (annotation lanes), 10 (vertical writing) and 13 (Han
+      audit) in <a href="https://github.com/arrolio/design">arrolio/design</a>.
+    </p>
+  </section>
+
+  <section class="section" id="outputs">
+    <h2>Outputs</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Artifact</th>
+            <th>Produced from</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>PDF 2.0</strong></td>
+            <td>PPS + PSM via claricle-pdf</td>
+            <td>Tagged with SSN 2.0, MathML and FENote; PDF/A-4, PDF/UA-2 and WTPDF gates; OCG layers; outline, metadata and page labels</td>
+          </tr>
+          <tr>
+            <td><strong>SVG</strong></td>
+            <td>PPS via eikogram</td>
+            <td>Page preview and visual diff</td>
+          </tr>
+          <tr>
+            <td><strong>HTML/EPUB</strong></td>
+            <td>PSM per page (fixed layout) or Content + CSS (reflowable)</td>
+            <td>Positioned pages or flowing prose from the same models</td>
+          </tr>
+          <tr>
+            <td><strong>IDML</strong></td>
+            <td>Content + LayoutSpec</td>
+            <td>Design-time template import and export</td>
+          </tr>
+          <tr>
+            <td><code>layout.json</code>, <code>diagnostics.json</code></td>
+            <td>PSM</td>
+            <td>Golden diff harness and loss ledger</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-cta">
+      Next: <a href="/language/">the PSM and PPS model languages →</a>
+    </p>
+  </section>
+</Base>

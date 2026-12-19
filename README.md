@@ -20,8 +20,10 @@ npm run build    # dist/
 
 | Path | Content |
 |---|---|
-| `/` | Overview: the stack, what makes Arrolio different, the ecosystem |
-| `/about/` | The name (arroyo + folio), logo and colours, the initiative, standards |
+| `/` | Overview: the stack, the four models, brand and palette, ecosystem, get involved |
+| `/models/` | Model reference: Content, LayoutSpec, PSM, PPS, front ends, Han annotations and vertical writing, outputs |
+| `/language/` | The PSM and PPS model languages, syntax samples, Rust crate and Ruby gem |
+| `/about/` | The name (arroyo + folio), logo and colours, the initiative, standards, get involved |
 
 ## Branding
 
