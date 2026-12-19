@@ -1,0 +1,16 @@
+{
+  "name": "Arrolio",
+  "short_name": "Arrolio",
+  "description": "Model-centric paged-media engine",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#10304a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

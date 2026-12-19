@@ -1,2 +1,36 @@
 # arrolio.github.io
-Arrolio website — www.arrolio.org (arrolio.org, .net, .com redirect here)
+
+Website for **Arrolio** — the model-centric paged-media system.
+
+- Live: https://www.arrolio.org (GitHub Pages, `public/CNAME`)
+- `arrolio.org`, `arrolio.net` and `arrolio.com` redirect to `www.arrolio.org`
+  (DNS-level redirects configured outside this repository)
+- Built with Astro + Tailwind CSS; deployed by
+  `.github/workflows/deploy.yml` on pushes to `main`
+
+## Local development
+
+```bash
+npm ci
+npm run dev      # http://localhost:4321
+npm run build    # dist/
+```
+
+## Pages
+
+| Path | Content |
+|---|---|
+| `/` | Overview: the stack, what makes Arrolio different, the ecosystem |
+| `/about/` | The name (arroyo + folio), logo and colours, the initiative, standards |
+
+## Branding
+
+- Full logos (light/dark): `public/arrolio-logo-full-{light,dark}.svg`
+- Icons (light/dark): `public/arrolio-logo-icon-{light,dark}.svg`
+- Favicon: `public/favicon.svg`
+- Palette: Ink `#10304A`, Paper `#F7F3EA`, Vermilion `#D6452B`,
+  Stream `#2A7F8E`, Gold `#C9A227`
+
+The mark: a flowing stream ribbon over three descending folios — the stream
+that becomes pages. The last folio is vermilion (the seal colour of woodblock
+printing).

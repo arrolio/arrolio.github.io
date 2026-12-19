@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro'
+---
+
+<Base>
+  <section class="hero">
+    <img
+      src="/arrolio-logo-full-light.svg"
+      alt="Arrolio"
+      class="hero-logo logo-light"
+    />
+    <img
+      src="/arrolio-logo-full-dark.svg"
+      alt="Arrolio"
+      class="hero-logo logo-dark"
+    />
+    <h1>Paged media, modeled.</h1>
+    <p class="lede">
+      Arrolio is a model-centric paged-media system. A semantic document and a
+      typed layout language become a fully positioned Paged Stream Model, then a
+      Page Presentation Stream, then PDF 2.0, SVG, HTML/EPUB or IDML.
+    </p>
+    <div class="actions">
+      <a class="button primary" href="/about/">About Arrolio</a>
+      <a class="button" href="https://github.com/arrolio/design">Design set</a>
+      <a class="button" href="https://github.com/arrolio/arrolio-rs">Rust engine</a>
+      <a class="button" href="https://github.com/arrolio/arrolio">Ruby reference</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>The stack</h2>
+    <div class="pipeline">
+      <span class="stage">Content</span>
+      <span class="arrow">→</span>
+      <span class="stage">LayoutSpec</span>
+      <span class="arrow">→</span>
+      <span class="stage">PSM</span>
+      <span class="arrow">→</span>
+      <span class="stage">PPS</span>
+      <span class="arrow">→</span>
+      <span class="stage">PDF 2.0 · SVG · HTML/EPUB · IDML</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>What makes Arrolio different</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Model-centric</h3>
+        <p>
+          The model is the contract. XSL-FO 1.1, CSS Paged Media, IDML and the
+          native DSL are front ends that compile into the same Content and
+          LayoutSpec.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Deterministic</h3>
+        <p>
+          Sorted-key canonical JSON, stable ids, byte-identical output. The
+          golden <code>layout.json</code> is the test contract.
+        </p>
+      </div>
+      <div class="card">
+        <h3>No silent drops</h3>
+        <p>
+          An unsupported construct emits a typed diagnostic from a shared code
+          registry — never a silent omission.
+        </p>
+      </div>
+      <div class="card">
+        <h3>PDF 2.0 and beyond</h3>
+        <p>
+          Tagged output with PDF 2.0 SSN, MathML and FENote structure; PDF/A-4,
+          PDF/UA-2 and WTPDF gates; native vertical writing and Han annotation
+          lanes.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>The ecosystem</h2>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Repository</th>
+          <th>Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="https://github.com/arrolio/design">arrolio/design</a></td>
+          <td>The paged-media architecture design set (docs 00–14) and milestone tracker</td>
+        </tr>
+        <tr>
+          <td><a href="https://github.com/arrolio/arrolio-rs">arrolio/arrolio-rs</a></td>
+          <td>Rust production engine: models, engine, text, front ends, renderers</td>
+        </tr>
+        <tr>
+          <td><a href="https://github.com/arrolio/arrolio">arrolio/arrolio</a></td>
+          <td>Ruby reference implementation and oracle</td>
+        </tr>
+        <tr>
+          <td>arrolio.github.io</td>
+          <td>This website</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</Base>

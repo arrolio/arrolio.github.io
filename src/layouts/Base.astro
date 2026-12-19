@@ -1,0 +1,49 @@
+---
+import '../styles/global.css'
+
+interface Props {
+  title?: string
+  description?: string
+}
+
+const {
+  title = 'Arrolio — paged media, modeled',
+  description = 'Arrolio is a model-centric paged-media engine: Content → LayoutSpec → Paged Stream Model → Page Presentation Stream → PDF 2.0, SVG, HTML/EPUB and IDML.',
+} = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Arrolio home">
+        <img src="/arrolio-logo-full-light.svg" alt="Arrolio" class="logo-light" height="36" />
+        <img src="/arrolio-logo-full-dark.svg" alt="Arrolio" class="logo-dark" height="36" />
+      </a>
+      <nav class="site-nav">
+        <a href="/about/">About</a>
+        <a href="https://github.com/arrolio/design">Design</a>
+        <a href="https://github.com/arrolio/arrolio-rs">Rust</a>
+        <a href="https://github.com/arrolio/arrolio">Ruby</a>
+      </nav>
+    </header>
+    <main class="site-main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>
+        Arrolio — an open-source project maintained by
+        <a href="https://www.ribose.com">Ribose</a>. BSD-2-Clause.
+      </p>
+    </footer>
+  </body>
+</html>

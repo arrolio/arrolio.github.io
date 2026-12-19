@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Arrolio">
+  <title>Arrolio</title>
+  <rect width="64" height="64" rx="14" fill="#10304A"/>
+  <g transform="translate(4, 6) scale(0.62)">
+    <path d="M10 26 C22 10 36 40 50 24 C60 12 74 18 86 24"
+          fill="none" stroke="#7FD3E0" stroke-width="7" stroke-linecap="round"/>
+    <rect x="14" y="44" width="68" height="11" rx="5.5" fill="#F5EFE3"/>
+    <rect x="14" y="61" width="54" height="11" rx="5.5" fill="#F5EFE3"/>
+    <rect x="14" y="78" width="40" height="11" rx="5.5" fill="#FF6F4E"/>
+  </g>
+</svg>
