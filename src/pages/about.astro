@@ -1,0 +1,246 @@
+---
+import Base from '../layouts/Base.astro'
+import Pipeline from '../components/Pipeline.astro'
+import Palette from '../components/Palette.astro'
+---
+
+<Base
+  title="About Arrolio — the name, the branding, the initiative"
+  description="What Arrolio means, what the logo expresses, and what the paged-media initiative is about."
+>
+  <article style="max-width: 52rem">
+    <h1 style="font-size: clamp(2rem, 4vw, 2.75rem); margin: 0 0 1rem">
+      About Arrolio
+    </h1>
+
+    <section class="section" id="the-name">
+      <h2>The name</h2>
+      <p>
+        <strong>Arrolio</strong> is a coined word that fuses two ideas:
+        <em>arroyo</em> — a stream — and <em>folio</em> — a leaf of a book, a page.
+        The stream that becomes pages.
+      </p>
+      <p>
+        That is the heart of the architecture. A document is an unbounded,
+        ordered <strong>stream</strong> of content. Layout fragments the stream
+        into <strong>pages</strong>: the Paged Stream Model (PSM). The name
+        carries both halves of that transformation.
+      </p>
+      <p class="hero-note">
+        The same idea runs through every layer: Content is the stream,
+        LayoutSpec shapes it, and the PSM records the pages it becomes.
+      </p>
+    </section>
+
+    <section class="section" id="the-logo">
+      <h2>The logo</h2>
+      <p>
+        The mark shows a flowing stream ribbon over three descending folios. The
+        stream is the incoming content; the folios are the pages it resolves
+        into. The last folio is printed in vermilion — the seal colour of
+        traditional woodblock printing — for the final, delivered page.
+      </p>
+
+      <div class="logo-showcase">
+        <div class="logo-card light-card">
+          <div class="logo-card-header">Light mode</div>
+          <img
+            src="/arrolio-logo-full-light.svg"
+            alt="Arrolio light logo"
+            class="logo-display"
+          />
+        </div>
+        <div class="logo-card dark-card">
+          <div class="logo-card-header">Dark mode</div>
+          <img
+            src="/arrolio-logo-full-dark.svg"
+            alt="Arrolio dark logo"
+            class="logo-display"
+          />
+        </div>
+      </div>
+
+      <p>
+        In light mode the folios are deep ink on paper white. In dark mode the
+        paper turns to warm cream, the stream lightens to a pale cyan, and the
+        vermilion folio lifts to a brighter coral — the same flowing mark,
+        adapted to the surround.
+      </p>
+
+      <h3>Logo usage</h3>
+      <div class="icon-row">
+        <div class="icon-chip light-chip">
+          <img src="/arrolio-logo-icon-light.svg" alt="Arrolio icon for light backgrounds" />
+          <span>Icon — light</span>
+        </div>
+        <div class="icon-chip dark-chip">
+          <img src="/arrolio-logo-icon-dark.svg" alt="Arrolio icon for dark backgrounds" />
+          <span>Icon — dark</span>
+        </div>
+      </div>
+      <ul class="spec-list">
+        <li>
+          Use the full logo (<code>arrolio-logo-full-&#123;light,dark&#125;.svg</code>) as
+          the primary mark; use the icon
+          (<code>arrolio-logo-icon-&#123;light,dark&#125;.svg</code>) where the wordmark
+          will not fit, and <code>favicon.svg</code> for the browser icon.
+        </li>
+        <li>
+          Match the variant to the ground: light assets on light backgrounds,
+          dark assets on dark backgrounds. Keep clear space around the mark and
+          lettering; do not stretch, rotate or recolour it.
+        </li>
+      </ul>
+
+      <h3>The colours</h3>
+      <Palette />
+      <p class="hero-note">
+        Ink and paper for the page, stream teal for the flowing content,
+        vermilion and gold for the accent — print-trade colours that stay
+        legible on light and dark grounds.
+      </p>
+    </section>
+
+    <section class="section" id="the-initiative">
+      <h2>The initiative</h2>
+      <p>
+        Arrolio is a <strong>model-centric paged-media system</strong>. Instead
+        of making a renderer the centre of the world — FOP's area tree, a
+        browser's DOM snapshot, InDesign's object model — the models are the
+        contract:
+      </p>
+      <Pipeline />
+      <ul>
+        <li>
+          <strong>Content</strong> says <em>what</em> the text is: blocks,
+          inlines, anchored annotations, configurable hierarchies, publication
+          structures. It is presentation-free.
+        </li>
+        <li>
+          <strong>LayoutSpec</strong> is a typed, declarative layout language:
+          page masters, regions, columns, character grids, rules, streams,
+          annotation lanes. XSL-FO 1.1, CSS Paged Media, IDML and a native DSL
+          are front ends that compile into it; CHAM feeds the Content model.
+        </li>
+        <li>
+          <strong>PSM</strong> is the fully positioned layout: pages, regions,
+          boxes, lines, glyph-level runs, streams and fragments, anchors,
+          structure tree, placed annotations, character grids.
+        </li>
+        <li>
+          <strong>PPS</strong> is the rendering model: a deterministic lowering
+          of one PSM page into drawing, glyph-text, marked-content and
+          annotation operations, with fonts, images and colours as resources.
+        </li>
+        <li>
+          <strong>Artifacts</strong>: PDF 2.0 (PDF/A-4, PDF/UA-2), SVG,
+          HTML/EPUB and IDML.
+        </li>
+      </ul>
+      <p>
+        Every syntax is a projection into the models. A construct a front end
+        cannot express is a typed diagnostic, never a silent drop.
+      </p>
+      <p>
+        The PSM and PPS also have human-readable textual model languages —
+        lossless, canonical and deterministic. Read the
+        <a href="/models/">model reference</a> and the
+        <a href="/language/">model languages</a>.
+      </p>
+    </section>
+
+    <section class="section" id="ecosystem">
+      <h2>The ecosystem</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>What it is</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://github.com/arrolio/arrolio-rs">arrolio-rs</a></td>
+              <td>Rust production engine — one core <code>arrolio</code> crate: models, engine, text, front ends, renderers</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/arrolio/arrolio">arrolio</a></td>
+              <td>Ruby reference implementation and differential oracle — the <code>arrolio</code> gem on <a href="https://rubygems.org/gems/arrolio">RubyGems</a></td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/arrolio/design">design</a></td>
+              <td>The paged-media architecture design set (00–14) and milestones</td>
+            </tr>
+            <tr>
+              <td>claricle-pdf</td>
+              <td>PDF 2.0 document model and writer (PPS lowering target)</td>
+            </tr>
+            <tr>
+              <td>eikogram</td>
+              <td>Format-neutral drawing model (PPS → SVG preview)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="standards">
+      <h2>Standards &amp; front ends</h2>
+      <p>
+        Arrolio takes input from the formats real documents are written in:
+        XSL-FO 1.1 (FOP / Antenna House vocabulary), CSS Paged Media,
+        Metanorma presentation XML, CHAM (Hanology annotated texts) and IDML,
+        plus a native LayoutSpec DSL. CHAM carries Hanology annotations as
+        first-class anchored ranges with an open kind registry and scholar
+        layers.
+      </p>
+      <p>
+        The target is a paged-media system that covers and goes beyond Apache
+        FOP, Antenna House Formatter, Vivliostyle and InDesign: an open typed
+        model, an open construct registry, native vertical writing and Han
+        annotation lanes (ruby, 雙行小注, 眉批, 評點, collation), tagged PDF 2.0
+        with PDF/A-4 and PDF/UA-2, and byte-identical deterministic output.
+      </p>
+      <p>
+        Outputs are PDF 2.0 (PDF/A-4, PDF/UA-2, WTPDF), SVG, HTML/EPUB and
+        IDML. The layout model also targets document standards directly:
+        tagged structure with PDF 2.0 SSN, MathML and FENote namespaces.
+      </p>
+    </section>
+
+    <section class="section" id="open-source">
+      <h2>Open source</h2>
+      <p>
+        Arrolio is an open-source initiative maintained by
+        <a href="https://www.ribose.com">Ribose</a>. All repositories live under
+        <a href="https://github.com/arrolio">github.com/arrolio</a> and are
+        available under the BSD-2-Clause licence.
+      </p>
+      <p>
+        Website: <a href="https://www.arrolio.org">www.arrolio.org</a> —
+        <code>arrolio.org</code>, <code>arrolio.net</code> and
+        <code>arrolio.com</code> all redirect here.
+      </p>
+    </section>
+
+    <section class="section" id="get-involved">
+      <h2>Get involved</h2>
+      <p>
+        Follow the architecture in the
+        <a href="https://github.com/arrolio/design">design set</a> (docs 00–14,
+        milestones M0–M6), try the
+        <a href="https://github.com/arrolio/arrolio-rs">Rust engine</a> or the
+        <a href="https://rubygems.org/gems/arrolio">Ruby gem</a>, and open
+        issues or pull requests on the relevant repository. Contribution
+        guidelines live in
+        <a href="https://github.com/arrolio/arrolio-rs/blob/main/CONTRIBUTING.md">arrolio-rs/CONTRIBUTING.md</a>.
+      </p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/arrolio">GitHub org</a>
+        <a class="button" href="/models/">Models</a>
+        <a class="button" href="/language/">Model languages</a>
+      </div>
+    </section>
+  </article>
+</Base>

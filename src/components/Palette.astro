@@ -1,0 +1,22 @@
+---
+const palette = [
+  { name: 'Ink', hex: '#10304A', use: 'Text and the primary folios' },
+  { name: 'Paper', hex: '#F7F3EA', use: 'The page ground' },
+  { name: 'Vermilion', hex: '#D6452B', use: 'The delivered page and seal accent' },
+  { name: 'Stream', hex: '#2A7F8E', use: 'The flowing content' },
+  { name: 'Gold', hex: '#C9A227', use: 'Secondary accent' },
+]
+---
+
+<div class="swatches">
+  {
+    palette.map((color) => (
+      <div class="swatch" title={color.use}>
+        <span class="dot" style={`background: ${color.hex}`}></span>
+        <span>
+          {color.name} <code>{color.hex}</code>
+        </span>
+      </div>
+    ))
+  }
+</div>

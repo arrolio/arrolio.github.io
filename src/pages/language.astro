@@ -1,0 +1,327 @@
+---
+import Base from '../layouts/Base.astro'
+
+const ebnf = String.raw`document  = dialect, string, "{", fields, "}" ;
+dialect   = "psm" | "pps" ;
+fields    = { (word | string), ":", value, [ "," ] } ;
+value     = string | number | "true" | "false" | "null" | word
+          | list | map | call | form ;
+list      = "[", [ value, { [ "," ], value }, [ "," ] ], "]" ;
+map       = "{", fields, "}" ;
+call      = word, "(", [ value, { [ "," ], value } ], ")" ;
+form      = word, "{", fields, "}" ;
+word      = ident ;
+ident     = ( letter | "_" ), { letter | digit | "_" | "." | "-" } ;
+string    = '"', { char | escape }, '"' ;
+number    = [ "-" ], digit, { digit }, [ ".", digit, { digit } ],
+            [ ("e" | "E"), [ "+" | "-" ], digit, { digit } ] ;`
+
+const psmSample = String.raw`psm "0.1.0" {
+  document: {id: "doc-minimal", title: "Minimal document", lang: "en", direction: ltr}
+  pages: [
+    page {
+      id: "page-1", number: 1, page_master: "body"
+      media_box: rect(0.0, 0.0, 595.28, 841.89)
+      regions: [
+        region {
+          name: "body", rect: rect(72.0, 72.0, 451.28, 697.89)
+          items: [
+            text_block {
+              id: "block-1", role: "paragraph", rect: rect(72.0, 72.0, 451.28, 14.0)
+              lines: [
+                line {
+                  id: "line-1", baseline: point(72.0, 84.0), size: size(100.0, 14.0), align: left
+                  items: [
+                    text_run {
+                      id: "run-1", font: "Times-Roman", size: 11.0, text: "Hello, World!"
+                      advances: [3.5, 3.5], direction: ltr, orientation: upright
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+  streams: [
+    stream {
+      id: "stream-body", flow: body
+      source: {node: "doc-minimal", offset_range: range(0, 13)}
+      fragments: [
+        fragment {id: "frag-1", page: 1, region: "body", item_range: range(0, 1), break: none}
+      ]
+    }
+  ]
+  anchors: [
+    anchor {
+      id: "anchor-1", source: {node: "block-1", offset_range: range(0, 13)}
+      page: 1, box: "block-1", glyph_range: range(0, 13), kind: structure
+    }
+  ]
+  structure: structure {
+    id: "struct-root", role: "Document", namespace: SSN_2_0
+    children: [
+      structure {
+        id: "struct-p", role: "P", namespace: SSN_2_0
+        children: [box_ref {box: "block-1"}]
+      }
+    ]
+  }
+  annotations: [
+    annotation {
+      annotation: "ann-1", kind: pron, layer: "layer-main", anchor: "anchor-1"
+      base_range: range(0, 2), lane: over, rect: rect(72.0, 60.0, 20.0, 10.0)
+      orientation: upright, continuation: false
+    }
+  ]
+  diagnostics: []
+}`
+
+const ppsSample = String.raw`pps "0.1.0" {
+  page: {number: 1, page_master: "body"}
+  ops: [
+    draw_shape {
+      shape: rect
+      rect: rect(72.0, 72.0, 451.28, 0.5)
+      style: {color: "#000000"}
+    }
+    begin_marked_content {tag: "P", mcid: 0, struct_id: "struct-p"}
+    glyph_text {
+      font: "F1"
+      text: "He"
+      advances: [7.3, 6.1]
+      direction: ltr
+      orientation: upright
+      baseline: point(72.0, 84.0)
+      size: 11.0
+    }
+    end_marked_content
+    begin_annotation {kind: link, id: "ann-link-1", rect: rect(72.0, 72.0, 40.0, 14.0), target: "https://example.org"}
+    end_annotation {id: "ann-link-1"}
+  ]
+  resources: {
+    fonts: {F1: {name: "Times-Roman", subset: true, embedded: true}}
+    images: {I1: {format: png, ref: "assets/fig1.png", width: 100, height: 50}}
+    colours: {black: "#000000"}
+  }
+}`
+
+const rustSample = String.raw`use arrolio::language::{parse_psm, print_psm, parse_pps, print_pps};
+
+let text = print_psm(&document)?;          // canonical PSM source
+let parsed = parse_psm(&text)?;            // typed LayoutDocument
+
+let pps_text = print_pps(&page)?;          // canonical PPS source
+let page = parse_pps(&pps_text)?;          // typed PagePresentation`
+
+const rubySample = String.raw`require "arrolio"
+
+content = Arrolio::Content::Document.new
+content.add_section("Introduction", level: 1) do |section|
+  section.add_paragraph("Hello, World!")
+end
+
+layout = Arrolio::LayoutSpec.new
+layout.add_page_template(:body, page_size: :A4, margins: 25)
+layout.add_style(:body, font: "Times-Roman", size: 11)
+
+pages = Arrolio::Engine::Paged.new(layout).layout(content)
+File.binwrite("out.pdf", Arrolio::Renderer::Pdf.new.render(pages))`
+---
+
+<Base
+  title="Model languages — PSM and PPS — Arrolio"
+  description="The Arrolio PSM and PPS textual model languages: lossless, canonical and deterministic syntax for the Paged Stream Model and Page Presentation Stream, plus the Rust crate and Ruby gem."
+>
+  <header class="page-header">
+    <p class="eyebrow">Model languages</p>
+    <h1>PSM and PPS as text</h1>
+    <p class="lede">
+      The models are the contract. JSON is one projection, and the
+      <strong>model languages</strong> are the human-readable projections: one
+      language for the Paged Stream Model (<code>psm</code>) and one for the
+      Page Presentation Stream (<code>pps</code>).
+    </p>
+    <div class="actions">
+      <a class="button primary" href="/models/">Model reference</a>
+      <a class="button" href="https://github.com/arrolio/arrolio-rs/blob/main/docs/language.md">language.md on GitHub</a>
+    </div>
+  </header>
+
+  <section class="section" id="guarantees">
+    <h2>Guarantees</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Lossless</h3>
+        <p>
+          <code>parse(print(model)) == model</code>. The text language carries
+          the whole model, not a subset of it.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Canonical</h3>
+        <p>
+          Printing a model always produces the same text, so PSM and PPS
+          sources diff cleanly and round-trip byte for byte.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Deterministic</h3>
+        <p>
+          Bare words and quoted strings both project to JSON strings; bare
+          words are the canonical spelling for enum-like values.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="shared-syntax">
+    <h2>Shared syntax</h2>
+    <ul class="spec-list">
+      <li>
+        Top-level form: <code>psm "0.1.0" &#123; … &#125;</code> or
+        <code>pps "0.1.0" &#123; … &#125;</code>. Whitespace is insignificant and
+        commas between fields are optional.
+      </li>
+      <li>
+        <code>#</code> and <code>//</code> start end-of-line comments; strings
+        use JSON escapes (<code>\"</code>, <code>\\</code>, <code>\n</code>,
+        <code>\t</code>, <code>\uXXXX</code>, …).
+      </li>
+      <li>
+        Field names match the JSON contract (<code>media_box</code>,
+        <code>page_master</code>, <code>struct_id</code>, <code>break</code>,
+        …).
+      </li>
+      <li>
+        Geometry constructors shared by both dialects:
+        <code>rect(x, y, width, height)</code>,
+        <code>point(x, y)</code>, <code>size(width, height)</code>,
+        <code>grid(char_pitch, line_pitch, chars_per_line, lines_per_page)</code>,
+        <code>range(start, end)</code>.
+      </li>
+      <li>
+        Path commands: <code>M(x, y)</code>, <code>L(x, y)</code>,
+        <code>C(x1, y1, x2, y2, x3, y3)</code>,
+        <code>Q(x1, y1, x2, y2)</code>, <code>Z()</code>.
+      </li>
+      <li>
+        Tagged variants are written as forms named after their tag value:
+        <code>text_block &#123; … &#125;</code>, <code>draw_shape &#123; … &#125;</code>.
+      </li>
+    </ul>
+    <div class="code-block">
+      <div class="code-caption">Grammar (EBNF)</div>
+      <pre><code>{ebnf}</code></pre>
+    </div>
+  </section>
+
+  <section class="section" id="psm-language">
+    <h2>PSM language</h2>
+    <p class="section-lede">
+      The Paged Stream Model as text. Top-level fields:
+      <code>document</code>, <code>pages</code>, <code>streams</code>,
+      <code>anchors</code>, <code>structure</code>, <code>annotations</code>,
+      <code>diagnostics</code>.
+    </p>
+    <div class="code-block">
+      <div class="code-caption">Minimal PSM document</div>
+      <pre><code>{psmSample}</code></pre>
+    </div>
+    <p class="hero-note">
+      Record forms: <code>page</code>, <code>region</code>, <code>stream</code>,
+      <code>fragment</code>, <code>anchor</code>, <code>structure</code>,
+      <code>box_ref</code>, <code>annotation</code>, <code>diagnostic</code>,
+      <code>row</code>, <code>cell</code>. Tagged box and run variants:
+      <code>text_block</code>, <code>line</code>, <code>text_run</code>,
+      <code>inline_box</code>, <code>path_run</code>, <code>image_run</code>,
+      <code>image</code>, <code>path</code>, <code>table</code>,
+      <code>group</code>.
+    </p>
+  </section>
+
+  <section class="section" id="pps-language">
+    <h2>PPS language</h2>
+    <p class="section-lede">
+      The Page Presentation Stream as text — one page's ordered operations and
+      resources. Top-level fields: <code>page</code>, <code>ops</code>,
+      <code>resources</code>.
+    </p>
+    <div class="code-block">
+      <div class="code-caption">PPS page with drawing, glyph text and annotations</div>
+      <pre><code>{ppsSample}</code></pre>
+    </div>
+    <p class="hero-note">
+      Ops: <code>draw_shape</code>, <code>draw_path</code>,
+      <code>draw_image</code>, <code>glyph_text</code>,
+      <code>begin_marked_content</code> / <code>end_marked_content</code>,
+      <code>begin_annotation</code> / <code>end_annotation</code>.
+    </p>
+  </section>
+
+  <section class="section" id="packages">
+    <h2>Using the languages</h2>
+    <p class="section-lede">
+      The format is implemented in the Rust production crate and in the Ruby
+      reference implementation. Both are open source under BSD-2-Clause.
+    </p>
+
+    <div class="split">
+      <div class="card">
+        <h3>Rust crate <code>arrolio</code></h3>
+        <p>
+          One core crate: models, engine, text, front ends and renderers as
+          modules. The language module provides
+          <code>parse_psm</code>, <code>print_psm</code>,
+          <code>parse_pps</code> and <code>print_pps</code>.
+        </p>
+        <p>
+          Source and full documentation:
+          <a href="https://github.com/arrolio/arrolio-rs">github.com/arrolio/arrolio-rs</a>
+          — see <a href="https://github.com/arrolio/arrolio-rs/blob/main/docs/language.md">docs/language.md</a>.
+          Build and test it from the repository; the crate is not yet listed on
+          crates.io.
+        </p>
+        <div class="code-block">
+          <div class="code-caption">Rust</div>
+          <pre><code>{rustSample}</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Ruby gem <code>arrolio</code></h3>
+        <p>
+          The Ruby reference implementation and differential oracle: content
+          plus a layout spec becomes laid-out pages, rendered to PDF.
+        </p>
+        <p>
+          <a href="https://rubygems.org/gems/arrolio">rubygems.org/gems/arrolio</a>
+          ·
+          <a href="https://github.com/arrolio/arrolio">github.com/arrolio/arrolio</a>
+        </p>
+        <div class="code-block">
+          <div class="code-caption">Install</div>
+          <pre><code>gem install arrolio</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-caption">Ruby</div>
+          <pre><code>{rubySample}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="next">
+    <h2>Where next</h2>
+    <p class="section-lede">
+      Start with the models, or read the architecture design set behind them.
+    </p>
+    <div class="actions">
+      <a class="button primary" href="/models/">Explore the models</a>
+      <a class="button" href="https://github.com/arrolio/design">Design set (00–14)</a>
+      <a class="button" href="https://github.com/arrolio">GitHub org</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,78 @@
+---
+import '../styles/global.css'
+
+interface Props {
+  title?: string
+  description?: string
+}
+
+const {
+  title = 'Arrolio — paged media, modeled',
+  description = 'Arrolio is a model-centric paged-media engine: Content → LayoutSpec → PSM Paged Stream Model → PPS Page Presentation Stream → PDF 2.0, SVG, HTML/EPUB and IDML.',
+} = Astro.props
+
+const pathname = Astro.url.pathname
+const canonical = new URL(Astro.url.pathname, Astro.site).toString()
+const navItems = [
+  { label: 'Models', href: '/models/' },
+  { label: 'Languages', href: '/language/' },
+  { label: 'About', href: '/about/' },
+]
+const isActive = (href: string) => pathname.startsWith(href)
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#10304a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Arrolio" />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Arrolio home">
+        <img src="/arrolio-logo-full-light.svg" alt="Arrolio" class="logo-light" height="36" />
+        <img src="/arrolio-logo-full-dark.svg" alt="Arrolio" class="logo-dark" height="36" />
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        {
+          navItems.map((item) => (
+            <a
+              href={item.href}
+              class={isActive(item.href) ? 'active' : undefined}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+        <a href="https://github.com/arrolio">GitHub</a>
+      </nav>
+    </header>
+    <main class="site-main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>
+        Arrolio — an open-source project maintained by
+        <a href="https://www.ribose.com">Ribose</a>. BSD-2-Clause.
+      </p>
+      <p class="footer-links">
+        <a href="https://github.com/arrolio">GitHub</a>
+        <a href="https://github.com/arrolio/design">Design</a>
+        <a href="https://github.com/arrolio/arrolio-rs">Rust</a>
+        <a href="https://github.com/arrolio/arrolio">Ruby</a>
+      </p>
+    </footer>
+  </body>
+</html>
