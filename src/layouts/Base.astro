@@ -13,6 +13,7 @@ const {
 
 const pathname = Astro.url.pathname
 const canonical = new URL(Astro.url.pathname, Astro.site).toString()
+const ogImage = new URL('/arrolio-logo-full-light.svg', Astro.site).toString()
 const navItems = [
   { label: 'Models', href: '/models/' },
   { label: 'Languages', href: '/language/' },
@@ -37,6 +38,10 @@ const isActive = (href: string) => pathname.startsWith(href)
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Arrolio" />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content="Arrolio — paged media, modeled" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:image" content={ogImage} />
   </head>
   <body>
     <header class="site-header">
