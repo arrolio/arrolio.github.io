@@ -27,6 +27,9 @@ npm run build    # dist/
 
 ## Branding
 
+Assets live in `public/` and the full usage guide is in
+[`docs/branding.md`](docs/branding.md).
+
 - Full logos (light/dark): `public/arrolio-logo-full-{light,dark}.svg`
 - Icons (light/dark): `public/arrolio-logo-icon-{light,dark}.svg`
 - Favicon: `public/favicon.svg`
