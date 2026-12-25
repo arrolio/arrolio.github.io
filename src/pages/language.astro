@@ -129,6 +129,20 @@ layout.add_style(:body, font: "Times-Roman", size: 11)
 
 pages = Arrolio::Engine::Paged.new(layout).layout(content)
 File.binwrite("out.pdf", Arrolio::Renderer::Pdf.new.render(pages))`
+
+const npmSample = String.raw`import { layoutJson, renderPdf } from "arrolio";
+import { initArrolioFromFile, loadFlavor } from "arrolio/node";
+
+await initArrolioFromFile(); // loads the wasm bundled with the package
+const flavor = loadFlavor("./flavor", "sample");
+const layout = layoutJson(xml, { flavor }); // canonical PSM JSON
+const pdf = renderPdf(xml, { flavor }); // Uint8Array`
+
+const pythonSample = String.raw`import arrolio
+
+flavor = arrolio.Flavor.from_directory("/path/to/flavor")
+layout = arrolio.layout_json(xml, flavor) # canonical PSM JSON
+pdf = arrolio.render_pdf(xml, flavor, conformance="pdfa4")`
 ---
 
 <Base
@@ -265,8 +279,10 @@ File.binwrite("out.pdf", Arrolio::Renderer::Pdf.new.render(pages))`
   <section class="section" id="packages">
     <h2>Using the languages</h2>
     <p class="section-lede">
-      The format is implemented in the Rust production crate and in the Ruby
-      reference implementation. Both are open source under BSD-2-Clause.
+      The Rust production crate implements the format; the Ruby reference
+      implementation is the differential oracle; the JavaScript/TypeScript
+      (npm) and Python (PyPI) runtimes ship the Rust engine precompiled —
+      no toolchain at install time. All are open source under BSD-2-Clause.
     </p>
 
     <div class="split">
@@ -281,10 +297,13 @@ File.binwrite("out.pdf", Arrolio::Renderer::Pdf.new.render(pages))`
         <p>
           Source and full documentation:
           <a href="https://github.com/arrolio/arrolio-rs">github.com/arrolio/arrolio-rs</a>
+          · <a href="https://crates.io/crates/arrolio">crates.io/crates/arrolio</a>
           — see the published specs at <a href="https://www.arrolio.org/docs/">arrolio.org/docs</a> and <a href="https://github.com/arrolio/arrolio-rs/blob/main/docs/language.md">docs/language.md</a>.
-          Build and test it from the repository; the crate is not yet listed on
-          crates.io.
         </p>
+        <div class="code-block">
+          <div class="code-caption">Install</div>
+          <pre><code>cargo add arrolio</code></pre>
+        </div>
         <div class="code-block">
           <div class="code-caption">Rust</div>
           <pre><code>{rustSample}</code></pre>
@@ -296,6 +315,8 @@ File.binwrite("out.pdf", Arrolio::Renderer::Pdf.new.render(pages))`
         <p>
           The Ruby reference implementation and differential oracle: content
           plus a layout spec becomes laid-out pages, rendered to PDF.
+          Ruby 3.4+; precompiled native gems for Linux, macOS and Windows,
+          plus Ractor-parallel rendering through <code>Arrolio::Parallel</code>.
         </p>
         <p>
           <a href="https://rubygems.org/gems/arrolio">rubygems.org/gems/arrolio</a>
@@ -309,6 +330,56 @@ File.binwrite("out.pdf", Arrolio::Renderer::Pdf.new.render(pages))`
         <div class="code-block">
           <div class="code-caption">Ruby</div>
           <pre><code>{rubySample}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <h3>npm package <code>arrolio</code></h3>
+        <p>
+          One package for JavaScript and TypeScript: the wasm build of the
+          Rust engine bundled with its typed wrapper — checksum-verified
+          loading, <code>Flavor</code>/<code>Metadata</code> value objects, a
+          reusable <code>Pipeline</code>, layout, diagnostics and
+          PDF/SVG/HTML/EPUB rendering, in Node and in the browser.
+        </p>
+        <p>
+          <a href="https://www.npmjs.com/package/arrolio">npmjs.com/package/arrolio</a>
+          ·
+          <a href="https://github.com/arrolio/arrolio-ts">github.com/arrolio/arrolio-ts</a>
+        </p>
+        <div class="code-block">
+          <div class="code-caption">Install</div>
+          <pre><code>npm install arrolio</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-caption">TypeScript (Node.js)</div>
+          <pre><code>{npmSample}</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Python package <code>arrolio</code></h3>
+        <p>
+          The Rust engine vendored behind a <code>ctypes</code> ABI: wheels
+          for the platform matrix, no compiler at install time.
+          <code>Flavor</code> from a directory or in memory, a
+          <code>Pipeline</code> context manager, and the same entry points as
+          the other runtimes.
+        </p>
+        <p>
+          <a href="https://pypi.org/project/arrolio/">pypi.org/project/arrolio</a>
+          ·
+          <a href="https://github.com/arrolio/arrolio-python">github.com/arrolio/arrolio-python</a>
+        </p>
+        <div class="code-block">
+          <div class="code-caption">Install</div>
+          <pre><code>pip install arrolio</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-caption">Python</div>
+          <pre><code>{pythonSample}</code></pre>
         </div>
       </div>
     </div>
