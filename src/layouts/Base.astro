@@ -4,22 +4,36 @@ import '../styles/global.css'
 interface Props {
   title?: string
   description?: string
+  noindex?: boolean
 }
 
 const {
   title = 'Arrolio — paged media, modeled',
   description = 'Arrolio is a model-centric paged-media engine: Content → LayoutSpec → PSM Paged Stream Model → PPS Page Presentation Stream → PDF 2.0, SVG, HTML/EPUB and IDML.',
+  noindex = false,
 } = Astro.props
 
 const pathname = Astro.url.pathname
 const canonical = new URL(Astro.url.pathname, Astro.site).toString()
 const ogImage = new URL('/arrolio-logo-full-light.svg', Astro.site).toString()
+const year = new Date().getFullYear()
 const navItems = [
   { label: 'Models', href: '/models/' },
   { label: 'Languages', href: '/language/' },
+  { label: 'News', href: '/blog/' },
   { label: 'About', href: '/about/' },
 ]
 const isActive = (href: string) => pathname.startsWith(href)
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Arrolio',
+  url: 'https://www.arrolio.org',
+  description:
+    'Arrolio is a model-centric paged-media engine: Content → LayoutSpec → PSM Paged Stream Model → PPS Page Presentation Stream → PDF 2.0, SVG, HTML/EPUB and IDML.',
+  sameAs: ['https://github.com/arrolio'],
+}
 ---
 
 <!doctype html>
@@ -27,12 +41,29 @@ const isActive = (href: string) => pathname.startsWith(href)
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem('arrolio-theme')
+          const theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark'
+          document.documentElement.setAttribute('data-theme', theme)
+        } catch (_) {}
+      })()
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#10304a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Arrolio" href="/rss.xml" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -42,8 +73,10 @@ const isActive = (href: string) => pathname.startsWith(href)
     <meta property="og:image:alt" content="Arrolio — paged media, modeled" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
+    <a href="#main" class="skip-link">Skip to content</a>
     <header class="site-header">
       <a class="brand" href="/" aria-label="Arrolio home">
         <img src="/arrolio-logo-full-light.svg" alt="Arrolio" class="logo-light" height="36" />
@@ -63,22 +96,126 @@ const isActive = (href: string) => pathname.startsWith(href)
         }
         <a href="https://github.com/arrolio">GitHub</a>
       </nav>
+      <div class="site-controls">
+        <button id="theme-toggle" type="button" aria-label="Toggle color theme" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button
+          id="mobile-nav-toggle"
+          type="button"
+          class="mobile-nav-toggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-nav-menu"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="mobile-nav-menu" class="mobile-nav-menu" hidden>
+        {
+          navItems.map((item) => (
+            <a
+              href={item.href}
+              class={isActive(item.href) ? 'active' : undefined}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+        <a href="https://github.com/arrolio">GitHub</a>
+      </div>
     </header>
-    <main class="site-main">
+    <main id="main" class="site-main">
       <slot />
     </main>
     <footer class="site-footer">
-      <p>
-        Arrolio — an open-source project maintained by
-        <a href="https://www.ribose.com">Ribose</a>. BSD-2-Clause.
-      </p>
-      <p class="footer-links">
-        <a href="https://github.com/arrolio">GitHub</a>
-        <a href="https://github.com/arrolio/design">Design</a>
-        <a href="https://github.com/arrolio/arrolio-rs">Rust</a>
-        <a href="https://docs.rs/arrolio">docs.rs</a>
-        <a href="https://github.com/arrolio/arrolio-ruby">Ruby</a>
-      </p>
+      <div class="footer-inner">
+        <p class="footer-lede">
+          Arrolio — a model-centric paged-media system. An open-source project
+          of Ribose, BSD-2-Clause.
+        </p>
+        <p class="footer-links">
+          <a href="https://github.com/arrolio">GitHub</a>
+          <a href="https://github.com/arrolio/design">Design</a>
+          <a href="https://github.com/arrolio/arrolio-rs">Rust</a>
+          <a href="https://docs.rs/arrolio">docs.rs</a>
+          <a href="https://github.com/arrolio/arrolio-ruby">Ruby</a>
+          <a href="/blog/">News</a>
+          <a href="/rss.xml">RSS</a>
+        </p>
+        <p class="footer-legal">
+          © {year} Ribose · www.arrolio.org · An open source project of
+          <a href="https://www.ribose.com">Ribose</a>. Unless otherwise noted, the
+          content of this site is licensed under
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          <a href="/privacy/">Privacy</a> ·
+          <a href="/terms/">Terms</a>
+        </p>
+      </div>
     </footer>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement
+        const themeBtn = document.getElementById('theme-toggle')
+        const applyTheme = (theme, persist) => {
+          root.setAttribute('data-theme', theme)
+          if (themeBtn) themeBtn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false')
+          if (persist) {
+            try {
+              localStorage.setItem('arrolio-theme', theme)
+            } catch (_) {}
+          }
+        }
+        applyTheme(root.getAttribute('data-theme') || 'light', false)
+        themeBtn?.addEventListener('click', () => {
+          const current = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'
+          applyTheme(current === 'light' ? 'dark' : 'light', true)
+        })
+        try {
+          const mq = window.matchMedia('(prefers-color-scheme: light)')
+          mq.addEventListener('change', (e) => {
+            let stored = null
+            try {
+              stored = localStorage.getItem('arrolio-theme')
+            } catch (_) {}
+            if (!stored) applyTheme(e.matches ? 'light' : 'dark', false)
+          })
+        } catch (_) {}
+
+        const navBtn = document.getElementById('mobile-nav-toggle')
+        const navMenu = document.getElementById('mobile-nav-menu')
+        if (navBtn && navMenu) {
+          navBtn.addEventListener('click', () => {
+            const open = navBtn.getAttribute('aria-expanded') === 'true'
+            navBtn.setAttribute('aria-expanded', String(!open))
+            navMenu.hidden = open
+          })
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && navBtn.getAttribute('aria-expanded') === 'true') {
+              navBtn.setAttribute('aria-expanded', 'false')
+              navMenu.hidden = true
+              navBtn.focus()
+            }
+          })
+          navMenu.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', () => {
+              navBtn.setAttribute('aria-expanded', 'false')
+              navMenu.hidden = true
+            })
+          })
+        }
+      })()
+    </script>
   </body>
 </html>
