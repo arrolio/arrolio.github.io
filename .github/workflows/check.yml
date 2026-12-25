@@ -6,7 +6,10 @@ on:
     paths:
       - 'src/**'
       - 'public/**'
+      - 'scripts/**'
+      - 'spoke.yaml'
       - 'package.json'
+      - 'package-lock.json'
       - 'astro.config.mjs'
       - '.github/workflows/**'
 
@@ -31,3 +34,6 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Site conformance check
+        run: npm run check:conformance

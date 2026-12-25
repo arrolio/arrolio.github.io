@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro'
+import { getCollection } from 'astro:content'
+
+const posts = (await getCollection('blog'))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .map((post) => ({
+    slug: post.id,
+    title: post.data.title,
+    description: post.data.description,
+    date: post.data.pubDate.toISOString().slice(0, 10),
+    author: post.data.author,
+  }))
+---
+
+<Base
+  title="News"
+  description="Announcements and notes from the Arrolio project — the model-centric paged-media system."
+>
+  <section class="page-header">
+    <p class="eyebrow">News</p>
+    <h1>News</h1>
+    <p class="lede">
+      Announcements and notes from the Arrolio project: what the models are,
+      what has landed, and where the engine is going.
+    </p>
+  </section>
+
+  <div class="post-list">
+    {
+      posts.map((post) => (
+        <a class="post-card" href={`/blog/${post.slug}/`}>
+          <p class="post-meta">
+            <time datetime={post.date}>{post.date}</time>
+            <span>·</span>
+            <span>{post.author}</span>
+          </p>
+          <h2>{post.title}</h2>
+          <p>{post.description}</p>
+        </a>
+      ))
+    }
+  </div>
+
+  <section class="section">
+    <h2>Feeds</h2>
+    <p class="footer-links" style="justify-content: flex-start">
+      <a href="/rss.xml">
+        <svg class="feed-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 11a9 9 0 0 1 9 9"></path>
+          <path d="M4 4a16 16 0 0 1 16 16"></path>
+          <circle cx="5" cy="19" r="1"></circle>
+        </svg>
+        RSS
+      </a>
+      <a href="/news-data/newsml.xml">
+        <svg class="feed-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
+          <path d="M18 14h-8"></path>
+          <path d="M15 18h-5"></path>
+          <path d="M10 6h8v4h-8V6Z"></path>
+        </svg>
+        NewsML-G2
+      </a>
+    </p>
+  </section>
+</Base>

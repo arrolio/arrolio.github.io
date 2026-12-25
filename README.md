@@ -8,13 +8,24 @@ Website for **Arrolio** — the model-centric paged-media system.
 - Built with Astro + Tailwind CSS; deployed by
   `.github/workflows/deploy.yml` on pushes to `main`
 
+The site is a spoke of the Ribose news network: `npm run build` also emits and
+validates the NewsML-G2 feed at `dist/news-data/`, and the deploy notifies
+`riboseinc/www.ribose.com` so the hub imports new articles.
+
 ## Local development
 
 ```bash
 npm ci
-npm run dev      # http://localhost:4321
-npm run build    # dist/
+npm run dev                # http://localhost:4321
+npm run build              # dist/ + dist/news-data/ (validated)
+npm run check:conformance  # network baseline against dist/
+npm run check:baseline     # network baseline against the live site
 ```
+
+`check:conformance` treats absolute links as external, because the `/docs/`
+tree under this origin is a separately generated specification site that a
+dist-only check cannot see; `check:baseline` checks the deployed site in full
+and runs after every deploy.
 
 ## Pages
 
@@ -23,7 +34,11 @@ npm run build    # dist/
 | `/` | Overview: the stack, the four models, brand and palette, ecosystem, get involved |
 | `/models/` | Model reference: Content, LayoutSpec, PSM, PPS, front ends, Han annotations and vertical writing, outputs |
 | `/language/` | The PSM and PPS model languages, syntax samples, Rust crate and Ruby gem |
+| `/blog/` | News index and posts (launch announcement: *Introducing Arrolio*) |
 | `/about/` | The name (arroyo + folio), logo and colours, the initiative, standards, get involved |
+| `/privacy/`, `/terms/` | Privacy policy and terms of use |
+| `/rss.xml` | RSS feed of the news posts |
+| `/news-data/newsml.xml` | NewsML-G2 feed (build-emitted, validated) |
 
 ## Branding
 

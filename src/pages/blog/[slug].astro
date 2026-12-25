@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro'
+import { getCollection, render } from 'astro:content'
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog')
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }))
+}
+
+const { post } = Astro.props
+const { Content } = await render(post)
+const isoDate = post.data.pubDate.toISOString().slice(0, 10)
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  author: { '@type': 'Organization', name: post.data.author, url: 'https://www.arrolio.org' },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Arrolio',
+    url: 'https://www.arrolio.org',
+    logo: { '@type': 'ImageObject', url: 'https://www.arrolio.org/favicon.svg' },
+  },
+  mainEntityOfPage: `https://www.arrolio.org/blog/${post.id}/`,
+}
+---
+
+<Base title={post.data.title} description={post.data.description}>
+  <section class="page-header">
+    <p class="eyebrow">News</p>
+    <h1>{post.data.title}</h1>
+    <p class="lede">{post.data.description}</p>
+    <p class="post-meta">
+      <time datetime={isoDate}>{isoDate}</time>
+      <span>·</span>
+      <span>{post.data.author}</span>
+    </p>
+  </section>
+
+  <article class="prose">
+    <Content />
+  </article>
+
+  <p class="section">
+    <a href="/blog/">← All news</a>
+  </p>
+
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</Base>

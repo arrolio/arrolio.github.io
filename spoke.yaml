@@ -1,0 +1,6 @@
+id: arrolio
+siteId: arrolio-org
+name: Arrolio
+base: https://www.arrolio.org
+contentDir: src/content/blog
+outDir: dist/news-data
