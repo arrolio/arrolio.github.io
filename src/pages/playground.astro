@@ -1,0 +1,137 @@
+---
+import Base from '../layouts/Base.astro'
+import sampleXml from '../data/playground/sample.xml?raw'
+import layoutSpec from '../data/playground/layout_spec.yml?raw'
+import adapterRules from '../data/playground/adapter_rules.yml?raw'
+import flowRules from '../data/playground/flow_rules.yml?raw'
+
+const flavor = JSON.stringify({ name: 'sample', layoutSpec, adapterRules, flowRules })
+const description =
+  'Run the Arrolio paged-media engine in the browser: edit the document, lay it out into the PSM model and render SVG pages and a PDF/A-4 file through WebAssembly — nothing leaves the page.'
+---
+
+<Base title="Playground — Arrolio" description={description}>
+  <header class="page-header">
+    <p class="eyebrow">Playground</p>
+    <h1>Render a document in your browser</h1>
+    <p class="lede">
+      The engine on this page is the published <code>arrolio</code> npm package running as
+      WebAssembly: the document below is laid out with the sample flavor into the PSM model and
+      rendered to SVG pages and a PDF/A-4 file. Nothing is sent to a server.
+    </p>
+  </header>
+
+  <section class="section" id="playground">
+    <script type="application/json" id="playground-flavor" set:html={flavor} />
+    <div class="playground-grid">
+      <div class="playground-input">
+        <h2>Document</h2>
+        <p class="model-subtitle">Presentation XML, parsed by the sample flavor's adapter rules</p>
+        <label class="playground-label" for="playground-xml">Document XML</label>
+        <textarea id="playground-xml" class="playground-editor" spellcheck="false" rows="18">
+{sampleXml}</textarea>
+        <div class="playground-actions">
+          <button id="playground-render" class="button primary" type="button">Render</button>
+          <a id="playground-pdf" class="button" hidden download="arrolio.pdf">Download PDF</a>
+          <span id="playground-status" class="playground-status" role="status" aria-live="polite">
+Loading the engine…</span>
+        </div>
+      </div>
+      <div class="playground-output">
+        <h2>Pages</h2>
+        <div id="playground-pages" class="playground-pages"></div>
+        <h2>Layout model (PSM)</h2>
+        <div class="code-block">
+          <div class="code-caption" id="playground-psm-caption">layout.json</div>
+          <pre id="playground-psm" class="playground-psm"></pre>
+        </div>
+      </div>
+    </div>
+    <div class="note">
+      <p>
+        The sample flavor (<code>layout_spec.yml</code>, <code>adapter_rules.yml</code>,
+        <code>flow_rules.yml</code>) is bundled with this page. The same API runs on Node and in
+        the browser — see the <a href="/language/">language reference</a>, the
+        <a href="/models/">model reference</a> and the
+        <a href="https://www.npmjs.com/package/arrolio">arrolio package on npm</a>.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { initArrolio, layoutJson, renderPdf, renderSvgPages, version } from 'arrolio'
+  import wasmUrl from 'arrolio/wasm/arrolio_bg.wasm?url'
+
+  const status = document.getElementById('playground-status')
+  const editor = document.getElementById('playground-xml')
+  const pages = document.getElementById('playground-pages')
+  const psm = document.getElementById('playground-psm')
+  const psmCaption = document.getElementById('playground-psm-caption')
+  const pdfLink = document.getElementById('playground-pdf')
+  const flavor = JSON.parse(document.getElementById('playground-flavor').textContent)
+
+  let ready = false
+  let urls = []
+
+  function release() {
+    for (const url of urls) URL.revokeObjectURL(url)
+    urls = []
+  }
+
+  async function boot() {
+    try {
+      const bytes = await fetch(wasmUrl).then((response) => response.arrayBuffer())
+      await initArrolio(bytes)
+      ready = true
+      status.textContent = `Engine ${version()} ready (WebAssembly) — press Render.`
+    } catch (error) {
+      status.textContent = `The engine failed to load: ${error.message}`
+    }
+  }
+
+  async function render() {
+    if (!ready) return
+    const xml = editor.value
+    const metadata = { title: 'Playground' }
+    status.textContent = 'Rendering…'
+    const started = performance.now()
+    try {
+      const layout = layoutJson(xml, { flavor, metadata })
+      const parsed = JSON.parse(layout)
+      psm.textContent = layout
+      psmCaption.textContent = `layout.json — ${parsed.pages.length} pages, schema ${parsed.schema}`
+
+      release()
+      pages.replaceChildren()
+      const svgs = renderSvgPages(xml, { flavor, metadata })
+      svgs.forEach((svg, index) => {
+        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
+        urls.push(url)
+        const image = document.createElement('img')
+        image.src = url
+        image.alt = `Page ${index + 1}`
+        image.className = 'playground-page'
+        pages.append(image)
+      })
+
+      const pdf = renderPdf(xml, { flavor, metadata, conformance: 'pdfa4' })
+      const pdfUrl = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }))
+      urls.push(pdfUrl)
+      pdfLink.href = pdfUrl
+      pdfLink.hidden = false
+
+      const elapsed = Math.round(performance.now() - started)
+      status.textContent = `Rendered ${parsed.pages.length} pages and a ${pdf.length} byte PDF in ${elapsed} ms.`
+    } catch (error) {
+      release()
+      pdfLink.hidden = true
+      status.textContent = `The engine rejected the document: ${error.message}`
+    }
+  }
+
+  document.getElementById('playground-render').addEventListener('click', render)
+  boot().then(() => {
+    if (location.hash === '#render') render()
+  })
+</script>

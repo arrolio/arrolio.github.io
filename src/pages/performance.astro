@@ -1,0 +1,168 @@
+---
+import Base from '../layouts/Base.astro'
+
+const description =
+  'Measured Arrolio performance with the commands that reproduce every number: the Rust engine on a 100-page document, the wasm package in Node, Ruby parallel scaling over persistent Ractor workers, and the footprint of each package.'
+const rs = 'https://github.com/arrolio/arrolio-rs'
+const ruby = 'https://github.com/arrolio/arrolio-ruby'
+---
+
+<Base title="Performance — Arrolio" description={description}>
+  <header class="page-header">
+    <p class="eyebrow">Performance</p>
+    <h1>Numbers you can reproduce</h1>
+    <p class="lede">
+      Every figure on this page was produced by a script or a CI test that is linked next to it,
+      on the machine described below. Nothing here is a benchmark against another product; the
+      point is that you can re-run all of it on yours.
+    </p>
+    <div class="note">
+      <p>
+        Measured 2026-12-27 on a 10-core Apple Silicon Mac (arm64 macOS): Rust stable in release
+        mode, Ruby 4.0.7 with the precompiled <code>arrolio</code> native gem, Node 24.14 with the
+        <code>arrolio</code> wasm package, 200 copies of the two-page sample document with the
+        sample flavor. Medians of 5 runs unless stated.
+      </p>
+    </div>
+  </header>
+
+  <section class="section" id="engine">
+    <h2>Rust engine</h2>
+    <p>
+      The <a href={`${rs}/blob/main/crates/arrolio/tests/performance_budget.rs`}>performance
+      budget test</a> lays out a 100-page document, lowers it to the PPS render model and renders
+      it to PDF twice, asserting that the two renders are byte-identical.
+    </p>
+    <div class="cards">
+      <div class="card">
+        <h3>0.41 s</h3>
+        <p>100 pages: layout, PPS lowering and two PDF renders, release build (CI budget 120 s)</p>
+      </div>
+      <div class="card">
+        <h3>~490</h3>
+        <p>page render passes per second in that run (200 renders / 0.41 s)</p>
+      </div>
+    </div>
+    <div class="code-block">
+      <div class="code-caption">Reproduce</div>
+      <pre><code>cargo test --release -p arrolio --test performance_budget -- --nocapture</code></pre>
+    </div>
+  </section>
+
+  <section class="section" id="wasm">
+    <h2>WebAssembly in Node</h2>
+    <p>
+      The published npm package (<code>arrolio</code> 0.1.5, engine 0.1.19) loading its bundled
+      wasm, then laying out and rendering the sample document 50 times on one thread.
+    </p>
+    <div class="cards">
+      <div class="card">
+        <h3>12 ms</h3>
+        <p><code>initArrolioFromFile()</code>: load and instantiate the 6.5 MB wasm binary</p>
+      </div>
+      <div class="card">
+        <h3>7.4 ms</h3>
+        <p><code>layoutJson</code> per document (mean of 50)</p>
+      </div>
+      <div class="card">
+        <h3>6.5 ms</h3>
+        <p><code>renderPdf</code> per document (mean of 50) — about 154 PDFs per second on one thread</p>
+      </div>
+    </div>
+    <p>
+      The <a href="/playground/">playground</a> runs the same binary in the browser and prints its
+      own render time.
+    </p>
+  </section>
+
+  <section class="section" id="ruby">
+    <h2>Ruby: parallel rendering over Ractors</h2>
+    <p>
+      <code>Arrolio::Parallel</code> fans documents out over a bounded pool of persistent worker
+      Ractors (Ruby 4.0+: each worker owns a <code>Ractor::Port</code> inbox and keeps its
+      <code>Arrolio::Context</code> warm). Output is byte-identical on every path and for every
+      worker count.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Path (200 sample documents)</th>
+            <th>1 worker</th>
+            <th>4 workers</th>
+            <th>8 workers</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Native engine, <code>Parallel.render_pdfs</code></td>
+            <td>0.32 s — 617 docs/s</td>
+            <td>0.11 s — 1,827 docs/s</td>
+            <td>0.08 s — 2,416 docs/s</td>
+          </tr>
+          <tr>
+            <td>Pure-Ruby pipeline, <code>Parallel.pipeline_pdfs</code> (pool)</td>
+            <td>3.84 s — 52 docs/s</td>
+            <td>2.13 s — 94 docs/s</td>
+            <td>3.11 s — 64 docs/s</td>
+          </tr>
+          <tr>
+            <td>Pure-Ruby pipeline, one-shot <code>Parallel.map</code> (one Ractor per job)</td>
+            <td>—</td>
+            <td>3.20 s</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The pure-Ruby pipeline is the reference oracle, not the fast path — the Rust engine behind
+      the native gem and the wasm package is an order of magnitude quicker. Its pool still beats
+      the one-shot fan-out by 1.5× at 4 workers because each worker keeps its font-metrics and
+      LayoutSpec caches; beyond 4 workers the per-document work is too small to scale further.
+    </p>
+    <div class="code-block">
+      <div class="code-caption">Reproduce (from the arrolio-ruby checkout)</div>
+      <pre><code>pdfs = Arrolio::Parallel.render_pdfs(xmls, flavor, workers: 4)
+pdfs = Arrolio::Parallel.pipeline_pdfs(xmls, flavor_dir, workers: 4)</code></pre>
+    </div>
+    <p>
+      Implementation: <a href={`${ruby}/blob/main/lib/arrolio/parallel.rb`}>lib/arrolio/parallel.rb</a>;
+      the shared system font index is published on the main Ractor before fan-out so workers read
+      the frozen snapshot instead of rescanning.
+    </p>
+  </section>
+
+  <section class="section" id="footprint">
+    <h2>Footprint</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Package</th><th>Size</th><th>Contains</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>npm <code>arrolio</code></td>
+            <td>6.7 MB unpacked</td>
+            <td>TypeScript wrapper and the 6.5 MB wasm binary</td>
+          </tr>
+          <tr>
+            <td>RubyGems <code>arrolio</code></td>
+            <td>12.5 MB per platform gem</td>
+            <td>The native engine compiled for Ruby 3.4, 4.0 and 4.1 plus the Ruby library</td>
+          </tr>
+          <tr>
+            <td>PyPI <code>arrolio</code></td>
+            <td>3.4–7.8 MB per wheel</td>
+            <td>The native engine plus the Python binding, 14 platforms</td>
+          </tr>
+          <tr>
+            <td>CLI binaries</td>
+            <td>7.7–9.0 MB compressed</td>
+            <td><code>arrolio</code> and <code>arrolio-ffi</code> for Linux (glibc), macOS and Windows</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>

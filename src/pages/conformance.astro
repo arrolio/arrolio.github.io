@@ -1,0 +1,221 @@
+---
+import Base from '../layouts/Base.astro'
+
+const description =
+  'What Arrolio guarantees and the CI job that enforces it: PDF/A-4, PDF/UA-2 and WTPDF validated with veraPDF, EPUB checked with epubcheck, rendering parity against a reference PDF, schema-validated models, Ruby–Rust golden identity, deterministic output and a verifiable supply chain.'
+const rs = 'https://github.com/arrolio/arrolio-rs'
+const ruby = 'https://github.com/arrolio/arrolio-ruby'
+---
+
+<Base title="Conformance — Arrolio" description={description}>
+  <header class="page-header">
+    <p class="eyebrow">Conformance</p>
+    <h1>Every claim has a CI job behind it</h1>
+    <p class="lede">
+      Conformance statements are only worth something if they are checked on every change. Each
+      statement on this page names the test that enforces it and the workflow that runs it.
+    </p>
+  </header>
+
+  <section class="section" id="standards">
+    <h2>PDF standards, validated with veraPDF</h2>
+    <p>
+      Every PDF the engine emits is PDF 2.0. The <code>PdfConformance</code> profiles below are
+      validated on every CI run with veraPDF 1.30.4: the
+      <a href={`${rs}/blob/main/crates/arrolio/tests/verapdf_gate.rs`}>veraPDF gate</a> renders a
+      tagged sample for each profile and asserts that every check passes. The same job runs the
+      <a href={`${rs}/blob/main/crates/arrolio/tests/epubcheck.rs`}>EPUB gate</a> with epubcheck 5
+      (reflowable and fixed-layout, zero errors and warnings).
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Profile</th><th>veraPDF flavour</th><th>What the engine emits</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>PDF/A-4</td>
+            <td><code>4</code></td>
+            <td>All fonts embedded, device-independent colour, XMP metadata; the default of the
+              Rust engine's <code>render_pdf</code>.</td>
+          </tr>
+          <tr>
+            <td>PDF/A-4f</td>
+            <td><code>4f</code></td>
+            <td>PDF/A-4 permitting embedded files, for packages that carry their source.</td>
+          </tr>
+          <tr>
+            <td>PDF/A-4e</td>
+            <td><code>4e</code></td>
+            <td>PDF/A-4 for engineering documents.</td>
+          </tr>
+          <tr>
+            <td>PDF/UA-2</td>
+            <td><code>ua2</code></td>
+            <td>Tagged structure tree (<code>/StructTreeRoot</code>, <code>/ParentTree</code>),
+              marked content, <code>/Lang</code> and <code>/ViewerPreferences</code>.</td>
+          </tr>
+          <tr>
+            <td>WTPDF 1.0 — reuse</td>
+            <td><code>wt1r</code></td>
+            <td>Well-Tagged PDF for content reuse: the tagged structure carries the document's
+              semantics, not just its appearance.</td>
+          </tr>
+          <tr>
+            <td>WTPDF 1.0 — accessibility</td>
+            <td><code>wt1a</code></td>
+            <td>Well-Tagged PDF for assistive technology, on top of the PDF/UA-2 structure.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Ruby selects a profile with <code>conformance:</code> on
+      <code>Arrolio::Native.render_pdf</code>; Python, TypeScript and the CLI take the same option.
+    </p>
+  </section>
+
+  <section class="section" id="fidelity">
+    <h2>Rendering fidelity</h2>
+    <p>
+      The OIML R 60-1 sample document is laid out with its XSL-derived flavor and compared with
+      the mn2pdf 2.55 reference PDF — extracted text per page plus a raster comparison at 72 dpi —
+      by the <a href={`${rs}/blob/main/crates/arrolio/tests/oiml_parity.rs`}>parity gate</a>, which
+      also round-trips the reference PDF through the engine's own reader and writer.
+    </p>
+    <div class="cards">
+      <div class="card">
+        <h3>93.42%</h3>
+        <p>text similarity over all 28 pages against the reference</p>
+      </div>
+      <div class="card">
+        <h3>95.02%</h3>
+        <p>on the reference-valid pages (1–27; see the note below)</p>
+      </div>
+      <div class="card">
+        <h3>97.47%</h3>
+        <p>pixel similarity at 72 dpi</p>
+      </div>
+      <div class="card">
+        <h3>100%</h3>
+        <p>text and pixels preserved by the PDF read-back round trip</p>
+      </div>
+    </div>
+    <div class="note">
+      <p>
+        The committed reference PDF predates the sample's XML: its page 28 bibliography lists 5 of
+        the 12 entries the XML carries, so page 28 is compared against a stale slice. The gate
+        reports the reference-valid figure alongside the overall one, and fails below its bar
+        (ratified in <a href={`${rs}/issues/47`}>arrolio-rs#47</a>).
+      </p>
+    </div>
+    <p>
+      Further corpora run in CI: the
+      <a href={`${rs}/blob/main/crates/arrolio/tests/competitive_parity_matrix.rs`}>competitive parity matrix</a>
+      (19 rows against the hanology and TC suites), the
+      <a href={`${rs}/blob/main/crates/arrolio/tests/isodoc_fo_corpus.rs`}>isodoc XSL-FO corpus</a>
+      (zero diagnostics) and the
+      <a href={`${rs}/blob/main/crates/arrolio/tests/css_coverage_matrix.rs`}>CSS paged-media coverage matrix</a>.
+    </p>
+  </section>
+
+  <section class="section" id="models">
+    <h2>Models, golden identity and determinism</h2>
+    <ul class="spec-list">
+      <li>
+        <strong>Schema-validated models.</strong> Content, LayoutSpec, PSM, PPS and diagnostics
+        have JSON Schemas (Draft 2020-12) under
+        <a href={`${rs}/tree/main/schemas`}><code>schemas/</code></a>, shared byte-for-byte with
+        the Ruby gem; golden <code>layout.json</code> and PPS files are validated against them.
+      </li>
+      <li>
+        <strong>Ruby ↔ Rust identity.</strong> The pure-Ruby pipeline is the reference oracle: the
+        <a href={`${rs}/actions/workflows/ci.yml`}>Ruby-Rust Differential</a> job compares its
+        <code>layout.json</code> and PPS output with the Rust engine's and fails on any difference
+        (<a href={`${rs}/blob/main/crates/arrolio/tests/differential_harness.rs`}>differential harness</a>).
+      </li>
+      <li>
+        <strong>Deterministic output.</strong> Identical input renders byte-identical PDFs — the
+        XMP packet carries dates only from document metadata, never the clock. Enforced by the
+        Rust <a href={`${rs}/blob/main/crates/arrolio/tests/determinism_gate.rs`}>determinism gate</a>
+        and by the Ruby
+        <a href={`${ruby}/blob/main/spec/arrolio/ractor_conformance_spec.rb`}>Ractor conformance spec</a>
+        (a worker Ractor's PDF is byte-identical to the main Ractor's).
+      </li>
+    </ul>
+  </section>
+
+  <section class="section" id="supply-chain">
+    <h2>Supply chain</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Channel</th><th>How it is published</th><th>How it is checked</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>npm <code>arrolio</code></td>
+            <td>Trusted publishing (OIDC) from the <code>release.yml</code> workflow on main.</td>
+            <td>SLSA provenance attestation on every version; the playground on this site runs
+              the published package.</td>
+          </tr>
+          <tr>
+            <td>RubyGems <code>arrolio</code></td>
+            <td>Trusted publishing (OIDC), MFA required on the gem; 12 precompiled platform gems
+              per release.</td>
+            <td>Every platform gem is installed and smoke-tested on its own runner in the release
+              workflow (Linux, macOS, Windows; Ruby 4.1 legs included).</td>
+          </tr>
+          <tr>
+            <td>PyPI <code>arrolio</code></td>
+            <td>Trusted publishing (OIDC); 14 wheels per release.</td>
+            <td>Each wheel is smoke-tested inside its platform container before publish; the
+              release verifies all 14 tags on PyPI afterwards.</td>
+          </tr>
+          <tr>
+            <td>crates.io <code>arrolio</code> + CLI binaries</td>
+            <td>Signed git tags by the release workflow; 5 binary archives per release.</td>
+            <td><code>cargo audit</code>, <code>cargo machete</code>, typos and publish checks on
+              every CI run; cargo-fuzz targets with seeded corpora on a schedule.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="platforms">
+    <h2>Platform matrix</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Runtime</th><th>Versions</th><th>Precompiled targets</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Ruby</td>
+            <td>3.4, 4.0, 4.1</td>
+            <td>x86_64/aarch64/arm Linux (glibc and musl), arm64/x86_64 macOS, x64/arm64 Windows
+              (mingw-ucrt); the source gem compiles elsewhere.</td>
+          </tr>
+          <tr>
+            <td>Python</td>
+            <td>3.9 and newer</td>
+            <td>macOS universal2, manylinux2014 x86_64/aarch64/armv7/i686/ppc64le/s390x,
+              musllinux x86_64/aarch64/armv7/i686, Windows x86/x64/arm64.</td>
+          </tr>
+          <tr>
+            <td>JavaScript / WebAssembly</td>
+            <td>Node 20+, browsers</td>
+            <td>One npm package: TypeScript wrapper plus the wasm binary (see the
+              <a href="/playground/">playground</a>).</td>
+          </tr>
+          <tr>
+            <td>Rust</td>
+            <td>stable</td>
+            <td>crate on crates.io; CLI binaries for Linux (glibc), macOS and Windows.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>
