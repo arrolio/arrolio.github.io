@@ -1,10 +1,35 @@
 ---
 import Base from '../layouts/Base.astro'
+import ciBenchmarkSeed from '../data/performance/ci-benchmark.json'
 
 const description =
   'Measured Arrolio performance with the commands that reproduce every number: the Rust engine on a 100-page document, the wasm package in Node, Ruby parallel scaling over persistent Ractor workers, and the footprint of each package.'
 const rs = 'https://github.com/arrolio/arrolio-rs'
 const ruby = 'https://github.com/arrolio/arrolio-ruby'
+
+// The arrolio-rs CI benchmark job publishes the latest measurement to the
+// website repo's ci-benchmark data branch; read it at build time and fall
+// back to the committed seed when the branch is unreachable.
+const CI_BENCHMARK_URL =
+  'https://raw.githubusercontent.com/arrolio/arrolio.github.io/ci-benchmark/ci-benchmark.json'
+
+type CiBenchmark = typeof ciBenchmarkSeed
+
+async function loadCiBenchmark(): Promise<CiBenchmark | null> {
+  try {
+    const response = await fetch(CI_BENCHMARK_URL, { signal: AbortSignal.timeout(5000) })
+    if (!response.ok) return null
+    const data = (await response.json()) as CiBenchmark
+    if (!data || typeof data.layout_ms?.median !== 'number') return null
+    return data
+  } catch {
+    return null
+  }
+}
+
+const liveCiBenchmark = await loadCiBenchmark()
+const ci = liveCiBenchmark ?? ciBenchmarkSeed
+const ciIsLive = liveCiBenchmark !== null
 ---
 
 <Base title="Performance — Arrolio" description={description}>
@@ -47,6 +72,45 @@ const ruby = 'https://github.com/arrolio/arrolio-ruby'
       <div class="code-caption">Reproduce</div>
       <pre><code>cargo test --release -p arrolio --test performance_budget -- --nocapture</code></pre>
     </div>
+  </section>
+
+  <section class="section" id="ci">
+    <h2>Latest CI measurement</h2>
+    <p>
+      Every push to <code>main</code> in arrolio-rs runs the
+      <a href={`${rs}/blob/main/crates/arrolio/examples/benchmark.rs`}>benchmark example</a> on the
+      two-page sample document (5 timed runs after one warm-up) in
+      <a href={`${rs}/blob/main/.github/workflows/ci.yml`}>CI</a>, and publishes the JSON to the
+      website's <code>ci-benchmark</code> data branch, which this page reads at build time. The
+      runner is a shared GitHub-hosted <code>ubuntu-latest</code> machine, so the absolute times
+      are far slower than the Apple Silicon figures above: this block is regression evidence
+      (the CI budget fails a median render above 5 s), not a speed claim.
+    </p>
+    <div class="cards">
+      <div class="card">
+        <h3>{ci.layout_ms.median.toFixed(0)} ms</h3>
+        <p>layout to PSM, median of {ci.runs} runs (p95 {ci.layout_ms.p95.toFixed(0)} ms)</p>
+      </div>
+      <div class="card">
+        <h3>{ci.render_pdf_ms.median.toFixed(0)} ms</h3>
+        <p>layout + PDF/A-4 render, median (p95 {ci.render_pdf_ms.p95.toFixed(0)} ms)</p>
+      </div>
+      <div class="card">
+        <h3>{ci.pages} pages</h3>
+        <p>
+          {ci.pdf_bytes.toLocaleString()} B PDF, {ci.layout_json_bytes.toLocaleString()} B
+          layout.json, {ci.diagnostics} diagnostics, stable: {ci.stable ? 'yes' : 'no'}
+        </p>
+      </div>
+    </div>
+    <p>
+      arrolio {ci.arrolio}, commit
+      <a href={`${rs}/commit/${ci.commit}`}><code>{ci.commit}</code></a>, measured on
+      <time datetime={ci.measured_at}>{ci.measured_at.slice(0, 10)}</time>
+      (<a href={ci.run_url}>CI run</a>).{ciIsLive
+        ? ' Live from the ci-benchmark branch.'
+        : ' Seed measurement — the live branch is refreshed by the next CI run on main.'}
+    </p>
   </section>
 
   <section class="section" id="wasm">
