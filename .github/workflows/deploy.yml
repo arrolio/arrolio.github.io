@@ -12,6 +12,10 @@ on:
       - 'package-lock.json'
       - 'astro.config.mjs'
       - '.github/workflows/deploy.yml'
+  # arrolio-rs release / benchmark publish ask the site to rebuild (the
+  # ci-benchmark data branch is fetched at build time).
+  repository_dispatch:
+    types: [arrolio-repo-update]
   workflow_dispatch:
 
 permissions:
