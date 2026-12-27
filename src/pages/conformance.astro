@@ -168,15 +168,21 @@ const ruby = 'https://github.com/arrolio/arrolio-ruby'
           </tr>
           <tr>
             <td>PyPI <code>arrolio</code></td>
-            <td>Trusted publishing (OIDC); 14 wheels per release.</td>
+            <td>API token (owner-side secret); 14 wheels per release. Trusted publishing and
+              provenance attestations are pending the project's pypi.org publisher registration
+              (<a href="https://github.com/arrolio/arrolio-python/issues/8">arrolio-python#8</a>).</td>
             <td>Each wheel is smoke-tested inside its platform container before publish; the
-              release verifies all 14 tags on PyPI afterwards.</td>
+              release verifies all 14 tags on PyPI afterwards and audits the installed package on
+              Linux, macOS and Windows.</td>
           </tr>
           <tr>
             <td>crates.io <code>arrolio</code> + CLI binaries</td>
-            <td>Signed git tags by the release workflow; 5 binary archives per release.</td>
+            <td>Release workflow tags the commit and publishes the crate; 5 binary archives per
+              release, the <code>arrolio</code> CLI built with cargo-auditable (embedded
+              dependency manifest).</td>
             <td><code>cargo audit</code>, <code>cargo machete</code>, typos and publish checks on
-              every CI run; cargo-fuzz targets with seeded corpora on a schedule.</td>
+              every CI run; cargo-fuzz targets with seeded corpora on a schedule;
+              <code>cargo audit bin arrolio</code> works on a downloaded release asset.</td>
           </tr>
         </tbody>
       </table>
