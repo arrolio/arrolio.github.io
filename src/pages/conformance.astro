@@ -162,7 +162,9 @@ const ruby = 'https://github.com/arrolio/arrolio-ruby'
           <tr>
             <td>RubyGems <code>arrolio</code></td>
             <td>Trusted publishing (OIDC), MFA required on the gem; 12 precompiled platform gems
-              per release.</td>
+              per release; every gem carries a sigstore attestation binding it to the workflow
+              run ("Built and signed on GitHub Actions" — Provenance on rubygems.org, since
+              0.1.21).</td>
             <td>Every platform gem is installed and smoke-tested on its own runner in the release
               workflow (Linux, macOS, Windows; Ruby 4.1 legs included).</td>
           </tr>
