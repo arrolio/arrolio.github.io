@@ -36,6 +36,12 @@ const description =
           <span id="playground-status" class="playground-status" role="status" aria-live="polite">
 Loading the engine…</span>
         </div>
+        <div class="playground-actions playground-batch">
+          <label class="playground-label" for="playground-copies">Render copies in parallel (Web Workers)</label>
+          <input id="playground-copies" type="number" min="1" max="64" value="8" aria-label="Number of copies" />
+          <button id="playground-batch" class="button" type="button">Render copies</button>
+          <span id="playground-batch-status" class="playground-status" role="status" aria-live="polite"></span>
+        </div>
       </div>
       <div class="playground-output">
         <h2>Pages</h2>
@@ -60,8 +66,9 @@ Loading the engine…</span>
 </Base>
 
 <script>
-  import { initArrolio, layoutJson, renderPdf, renderSvgPages, version } from 'arrolio'
+  import { initArrolio, layoutJson, renderPdf, renderPdfMany, renderSvgPages, version } from 'arrolio'
   import wasmUrl from 'arrolio/wasm/arrolio_bg.wasm?url'
+  import ArrolioWorker from 'arrolio/worker?worker'
 
   const status = document.getElementById('playground-status')
   const editor = document.getElementById('playground-xml')
@@ -69,6 +76,8 @@ Loading the engine…</span>
   const psm = document.getElementById('playground-psm')
   const psmCaption = document.getElementById('playground-psm-caption')
   const pdfLink = document.getElementById('playground-pdf')
+  const batchStatus = document.getElementById('playground-batch-status')
+  const copies = document.getElementById('playground-copies')
   const flavor = JSON.parse(document.getElementById('playground-flavor').textContent)
 
   let ready = false
@@ -130,8 +139,51 @@ Loading the engine…</span>
     }
   }
 
+  // Batch mode: the same document N times through one flavor on a pool of
+  // Web Workers (one wasm instance each), timed against N sequential
+  // renders; the outputs must be byte-identical.
+  async function renderBatch() {
+    if (!ready) return
+    const xml = editor.value
+    const count = Math.min(Math.max(Number(copies.value) || 1, 1), 64)
+    const metadata = { title: 'Playground' }
+    const options = { flavor, metadata, conformance: 'pdfa4' }
+    batchStatus.textContent = `Rendering ${count} copies…`
+    try {
+      const startedSequential = performance.now()
+      const sequential = []
+      for (let index = 0; index < count; index += 1) sequential.push(renderPdf(xml, options))
+      const sequentialMs = performance.now() - startedSequential
+
+      const workers = Math.min(count, navigator.hardwareConcurrency || 4)
+      const batchOptions = { workers, createWorker: () => new ArrolioWorker() }
+      const startedParallel = performance.now()
+      const parallel = await renderPdfMany(Array(count).fill(xml), options, batchOptions)
+      const coldMs = performance.now() - startedParallel
+
+      // The second call reuses the idle worker pool (arrolio 0.1.7+): no
+      // worker spawns or wasm instantiations, only the documents render.
+      const startedWarm = performance.now()
+      const warm = await renderPdfMany(Array(count).fill(xml), options, batchOptions)
+      const warmMs = performance.now() - startedWarm
+
+      const same = (a, b) => a.length === b.length && a.every((byte, offset) => byte === b[offset])
+      const identical = [parallel, warm].every((results) =>
+        results.every((pdf, index) => same(pdf, sequential[index])),
+      )
+      batchStatus.textContent =
+        `${count} copies: sequential ${Math.round(sequentialMs)} ms, ` +
+        `${workers} workers ${Math.round(coldMs)} ms cold, ${Math.round(warmMs)} ms warm ` +
+        `(${(sequentialMs / warmMs).toFixed(1)}×), identical output: ${identical ? 'yes' : 'no'}.`
+    } catch (error) {
+      batchStatus.textContent = `The batch failed: ${error.message}`
+    }
+  }
+
   document.getElementById('playground-render').addEventListener('click', render)
+  document.getElementById('playground-batch').addEventListener('click', renderBatch)
   boot().then(() => {
     if (location.hash === '#render') render()
+    if (location.hash === '#batch') renderBatch()
   })
 </script>
