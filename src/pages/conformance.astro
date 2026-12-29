@@ -170,9 +170,10 @@ const ruby = 'https://github.com/arrolio/arrolio-ruby'
           </tr>
           <tr>
             <td>PyPI <code>arrolio</code></td>
-            <td>API token (owner-side secret); 14 wheels per release. Trusted publishing and
-              provenance attestations are pending the project's pypi.org publisher registration
-              (<a href="https://github.com/arrolio/arrolio-python/issues/8">arrolio-python#8</a>).</td>
+            <td>Trusted publishing (OIDC) since 0.1.7; 14 wheels per release, each carrying a
+              PEP 740 publish attestation from the pypi.org trusted publisher
+              (<a href="https://github.com/arrolio/arrolio-py">arrolio-py</a>,
+              <code>release.yml</code>, environment <code>release</code>).</td>
             <td>Each wheel is smoke-tested inside its platform container before publish; the
               release verifies all 14 tags on PyPI afterwards and audits the installed package on
               Linux, macOS and Windows.</td>

@@ -104,7 +104,7 @@ The name Arrolio fuses *arroyo* — a stream — and *folio* — a leaf of a boo
 | **design** | The paged-media architecture design set (docs 00–14) and milestones (M0–M6). |
 | **claricle-pdf** | The PDF 2.0 document model and writer — the PPS lowering target. |
 | **eikogram** | The format-neutral drawing model — the PPS → SVG preview. |
-| **arrolio-python**, **arrolio-ts** | The Python and JavaScript/TypeScript runtimes, shipping the Rust engine precompiled (no toolchain at install time). |
+| **arrolio-py**, **arrolio-ts** | The Python and JavaScript/TypeScript runtimes, shipping the Rust engine precompiled (no toolchain at install time). |
 
 Arrolio is the middle layer of a three-library stack: `eikogram-pdf` owns the pure-Ruby PDF bytes ↔ model work; Arrolio owns the paged layout; and `loom` — a separate gem, not yet built — will own the multi-target layout compiler (a higher-level DSL, plus CSS, XSL-FO and IDML). The program is maintained by Ribose Inc. and published under BSD-2-Clause.
 
