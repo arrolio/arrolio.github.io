@@ -11,7 +11,7 @@ const engines = [
     license: 'BSD-2-Clause, open source',
     fit: 'Regulated, scholarly, multilingual and embedded document pipelines that need auditable conformance and reproducible output.',
     difference:
-      'Content → LayoutSpec → PSM → PPS contract; XSL-FO, CSS, CHAM and IDML front ends; typed diagnostics; PDF/UA-2, WTPDF and PDF/A-4 profiles; vertical writing and Han lanes; deterministic byte-identical rendering.',
+      'Content → LayoutSpec → PSM → PPS contract; XSL-FO, CSS, CHAM and IDML front ends; typed diagnostics; PDF/UA-2, WTPDF and PDF/A-4 profiles with structure/contrast audits; signed C2PA-style provenance; vertical writing and Han lanes; deterministic byte-identical rendering.',
   },
   {
     name: 'Typst',
@@ -90,7 +90,12 @@ const bar2027 = [
   {
     title: 'Verifiable, deterministic bytes',
     text:
-      'AI-assisted and automated publishing needs provenance and reproducibility. Arrolio renders byte-identical PDFs from identical inputs, with metadata dates taken from content — making audits, signatures and content-credential workflows (C2PA/ISO directions) meaningful.',
+      'AI-assisted and automated publishing needs provenance and reproducibility. Arrolio renders byte-identical PDFs from identical inputs, with metadata dates taken from content, and ships an opt-in signed C2PA-style provenance manifest (issuer, timestamp, actions, Content/LayoutSpec/PSM ingredients, OpenSSL signature) verified by API and CLI.',
+  },
+  {
+    title: 'Contrast and accessibility audits',
+    text:
+      'Beyond structure flags, Arrolio ships a WCAG 2.2 1.4.3 contrast audit over output pages and rendered PDFs with a typed report separating machine-checkable ratios from manual/screen-reader checks, alongside a runnable PDF/UA-2 + WTPDF + PDF/A-4 verification gate.',
   },
   {
     title: 'Multilingual and vertical by design',

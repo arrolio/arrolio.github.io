@@ -27,9 +27,9 @@ const audiences = [
     answer:
       'One pipeline emits PDF 2.0 tagged structure, PDF/UA-2 and WTPDF accessibility profiles, PDF/A-4 families, forms and digital signatures. Output is deterministic and byte-reproducible, so a published document can be re-generated and checked rather than trusted by eye.',
     links: [
-      { label: 'Conformance and veraPDF gates', href: '/conformance/#standards' },
-      { label: 'Accessibility use case', href: '#accessible-pdf' },
-      { label: 'Digital signatures and forms', href: '/models/#outputs' },
+      { label: 'Conformance and verification gates', href: '/conformance/#claim-ledger' },
+      { label: 'Accessibility and contrast report', href: '/accessibility/' },
+      { label: 'Case study: government & legal', href: '/case-studies/#government-legal-accessibility' },
     ],
   },
   {
@@ -123,9 +123,9 @@ const useCases = [
     id: 'verifiable-generation',
     title: 'Verifiable, reproducible generation',
     text:
-      'Byte-identical PDFs from identical inputs; metadata dates come from content, never the clock. Determinism and provenance-ready metadata make automated and AI-assisted publishing auditable.',
-    href: '/conformance/#models',
-    cta: 'See determinism checks',
+      'Byte-identical PDFs from identical inputs; metadata dates come from content, never the clock. An opt-in signed C2PA-style provenance manifest records issuer, actions and Content/LayoutSpec/PSM hashes so automated and AI-assisted publishing is auditable.',
+    href: '/conformance/#claim-ledger',
+    cta: 'See provenance and evidence',
   },
   {
     id: 'embedded-at-scale',

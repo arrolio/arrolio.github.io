@@ -145,6 +145,82 @@ const ruby = 'https://github.com/arrolio/arrolio-ruby'
     </ul>
   </section>
 
+
+  <section class="section" id="claim-ledger">
+    <h2>2027 claim ledger — every claim links to its gate and artifact</h2>
+    <p>
+      The Rust gates above are complemented by the Ruby 0.1.39 SOTA wave: the pure-Ruby oracle
+      runs the same profiles through <code>Conformance::VerificationGate</code> and publishes the
+      inputs, policies and golden hashes alongside the code.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Claim</th><th>Status / evidence</th><th>Gate or artifact</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>PDF/UA-2, WTPDF 1.0 Accessibility/Reuse, PDF/A-4/4f/4e</td>
+            <td>Per-profile validation: structure roles/namespaces, heading order, TH Scope/Headers,
+              Formula ActualText, form TU/OBJR, link structure parents, page labels, tabs, XMP claims</td>
+            <td><a href={`${ruby}/blob/main/scripts/verify_conformance.rb`}>verify_conformance.rb</a> ·
+              <a href={`${ruby}/blob/main/lib/arrolio/conformance/profile_registry.rb`}>profile_registry.rb</a></td>
+          </tr>
+          <tr>
+            <td>OIML R 60-1 parity</td>
+            <td>Raw 91.91% overall (28/28 pages); 100% reference-valid over 27 pages; page 28 is a
+              documented stale truncated bibliography slice (12 source entries vs 6 reference entries)</td>
+            <td><a href={`${ruby}/blob/main/flavors/oiml/parity_policy.yml`}>parity_policy.yml</a> ·
+              <a href={`${ruby}/blob/main/scripts/parity_check.rb`}>parity_check.rb</a></td>
+          </tr>
+          <tr>
+            <td>Deterministic, cross-runtime goldens</td>
+            <td>Normal, vertical/RTL, cover-image, CHAM annotation and IDML cases with canonical
+              PSM/PPS/PDF artifacts and SHA-256 manifest; 100-page layout+PDF benchmark asserts
+              byte-identical runs within timing/memory budgets</td>
+            <td><a href={`${ruby}/blob/main/scripts/cross_runtime_goldens.rb`}>cross_runtime_goldens.rb</a> ·
+              <a href={`${ruby}/blob/main/spec/fixtures/cross_runtime/golden/manifest.json`}>golden manifest</a> ·
+              <a href={`${ruby}/blob/main/scripts/benchmark_100.rb`}>benchmark_100.rb</a></td>
+          </tr>
+          <tr>
+            <td>WCAG 2.2 1.4.3 contrast audit</td>
+            <td>Per-element ratios with large-text thresholds; typed report separating machine checks
+              from manual/screen-reader checks</td>
+            <td><a href="/accessibility/#contrast">Accessibility report</a> ·
+              <a href={`${ruby}/blob/main/lib/arrolio/conformance/contrast_audit.rb`}>contrast_audit.rb</a></td>
+          </tr>
+          <tr>
+            <td>C2PA-style provenance</td>
+            <td>Signed deterministic manifest (<code>arrolio-provenance.json</code>, <code>/AF /Data</code>)
+              with issuer, timestamp, actions, Content/LayoutSpec/PSM ingredients, claims and OpenSSL
+              signature; verification rejects tampering and missing manifests with typed errors</td>
+            <td><a href={`${ruby}/blob/main/lib/arrolio/provenance.rb`}>provenance.rb</a> ·
+              <a href={`${ruby}/blob/main/exe/arrolio-provenance`}>arrolio-provenance</a> ·
+              <a href={`${ruby}/blob/main/spec/arrolio/provenance_spec.rb`}>provenance_spec.rb</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Download the evidence directly from the repository:
+      <a href={`${ruby}/tree/main/spec/fixtures/cross_runtime`}>cross-runtime corpus inputs</a>,
+      <a href={`${ruby}/tree/main/spec/fixtures/cham`}>CHAM Hanology corpus fixtures</a>,
+      <a href={`${ruby}/blob/main/spec/fixtures/benchmarks/100p_baseline.json`}>100-page benchmark baseline</a>,
+      <a href={`${ruby}/blob/main/spec/arrolio/accessibility_conformance_spec.rb`}>accessibility and contrast spec</a>.
+    </p>
+  </section>
+
+  <section class="section" id="accessibility-ledger">
+    <h2>Accessibility and contrast ledger</h2>
+    <p>
+      Structure is tagged from the PSM: Table/TR/TH/TD with Scope and Headers, L/LI/Lbl,
+      Caption, Figure Alt, FENote footnotes, Formula ActualText, Form widgets with TU/OBJR.
+      Contrast is audited separately with machine ratios (4.5:1 normal, 3:1 large) and a manual
+      screen-reader checklist. See the full <a href="/accessibility/">accessibility and contrast
+      report</a>.
+    </p>
+  </section>
+
   <section class="section" id="supply-chain">
     <h2>Supply chain</h2>
     <div class="table-wrap">
