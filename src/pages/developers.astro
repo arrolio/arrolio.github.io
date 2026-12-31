@@ -1,0 +1,178 @@
+---
+import Base from '../layouts/Base.astro'
+import Pipeline from '../components/Pipeline.astro'
+
+const description =
+  'Developer hub for Arrolio: install the Rust crate, Ruby gem, Python wheel, TypeScript package or WASM build; use the PSM/PPS model languages, front ends, playground, performance benchmarks and conformance gates.'
+
+const runtimeCards = [
+  {
+    title: 'Rust crate',
+    pkg: 'cargo add arrolio',
+    href: 'https://crates.io/crates/arrolio',
+    repo: 'https://github.com/arrolio/arrolio-rs',
+    docs: 'https://docs.rs/arrolio',
+    text:
+      'One core crate: Content, LayoutSpec, PSM, PPS, layout engine, text, front ends (XSL-FO, CSS, CHAM, IDML) and renderers (PDF 2.0, SVG, HTML/EPUB, IDML).',
+  },
+  {
+    title: 'Ruby gem',
+    pkg: 'gem install arrolio',
+    href: 'https://rubygems.org/gems/arrolio',
+    repo: 'https://github.com/arrolio/arrolio-ruby',
+    text:
+      'The pure-Ruby reference implementation and differential oracle: a Ractor-safe pipeline, model languages, conformance profiles, forms, signatures and parallel rendering. Ruby 3.4+.',
+  },
+  {
+    title: 'Python package',
+    pkg: 'pip install arrolio',
+    href: 'https://pypi.org/project/arrolio/',
+    repo: 'https://github.com/arrolio/arrolio-py',
+    text:
+      'The Rust engine behind a ctypes ABI with precompiled wheels: Flavor from a directory or memory, a Pipeline context manager and the same layout/render entry points.',
+  },
+  {
+    title: 'TypeScript / WASM',
+    pkg: 'npm install arrolio',
+    href: 'https://www.npmjs.com/package/arrolio',
+    repo: 'https://github.com/arrolio/arrolio-ts',
+    text:
+      'The Rust engine compiled to WebAssembly with a typed wrapper — Node and browser, checksum-verified loading, reusable Pipeline and typed result objects.',
+  },
+]
+
+const frontEnds = [
+  {
+    title: 'XSL-FO 1.1',
+    text: 'Compile page masters, blocks, tables, lists, footnotes, images, links and static content into LayoutSpec + flowables.',
+    href: '/models/#front-ends',
+  },
+  {
+    title: 'CSS Paged Media',
+    text: 'Compile @page selectors, margin boxes, @font-face and common CSS properties into LayoutSpec with typed diagnostics.',
+    href: '/models/#front-ends',
+  },
+  {
+    title: 'IDML codec',
+    text: 'Import and export InDesign packages in pure Ruby/Rust — designmap, layers, styles, fonts, stories and spreads — with deterministic bytes.',
+    href: '/models/#front-ends',
+  },
+  {
+    title: 'CHAM annotations',
+    text: 'Compile CHAM annotation text and inline {N} markers into anchored document annotations and placed lanes.',
+    href: '/models/#han-vertical',
+  },
+]
+---
+
+<Base title="Developers — build with Arrolio" description={description}>
+  <header class="page-header">
+    <p class="eyebrow">Developers</p>
+    <h1>One core, every runtime</h1>
+    <p class="lede">
+      Start from the engine that fits your stack. Every binding exposes the
+      same Content → LayoutSpec → PSM → PPS contract and renders the same
+      deterministic bytes.
+    </p>
+    <div class="actions">
+      <a class="button primary" href="/playground/">Try in the browser</a>
+      <a class="button" href="/language/">Model languages</a>
+      <a class="button" href="https://www.arrolio.org/docs/">Published specs</a>
+      <a class="button" href="https://github.com/arrolio">GitHub org</a>
+    </div>
+  </header>
+
+  <section class="section" id="runtimes">
+    <h2>Install a runtime</h2>
+    <div class="cards">
+      {
+        runtimeCards.map((runtime) => (
+          <article class="card">
+            <h3>{runtime.title}</h3>
+            <p>{runtime.text}</p>
+            <div class="code-block">
+              <div class="code-caption">Install</div>
+              <pre><code>{runtime.pkg}</code></pre>
+            </div>
+            <p class="card-more">
+              <a href={runtime.href}>Package →</a>
+              {' · '}
+              <a href={runtime.repo}>Source →</a>
+              {runtime.docs && (
+                <>
+                  {' · '}
+                  <a href={runtime.docs}>API docs →</a>
+                </>
+              )}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section" id="pipeline">
+    <h2>The architecture in one picture</h2>
+    <Pipeline />
+    <p class="section-lede" style="margin-top: 1rem">
+      Parse once into a frozen, shareable Content document; compile foreign
+      syntaxes into LayoutSpec; lay out to the PSM; lower each page to the PPS
+      and render. The Ruby reference implementation and the Rust engine are
+      differential-tested against the same golden outputs.
+    </p>
+    <p class="section-cta">
+      <a href="/models/">Read the model reference →</a>
+    </p>
+  </section>
+
+  <section class="section" id="front-ends">
+    <h2>Bring your existing content</h2>
+    <div class="cards">
+      {
+        frontEnds.map((item) => (
+          <article class="card">
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+            <p class="card-more"><a href={item.href}>Read more →</a></p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section" id="tools">
+    <h2>Tools and proof for developers</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Playground</h3>
+        <p>Edit a document and flavor config, render in the browser, inspect the PSM and render diagnostics live.</p>
+        <p class="card-more"><a href="/playground/">Open playground →</a></p>
+      </div>
+      <div class="card">
+        <h3>Model languages</h3>
+        <p>Lossless, canonical textual formats for PSM and PPS with parsers and printers in Rust and Ruby.</p>
+        <p class="card-more"><a href="/language/">PSM and PPS syntax →</a></p>
+      </div>
+      <div class="card">
+        <h3>Performance</h3>
+        <p>Reproducible benchmarks for the Rust engine, WASM in Node and Ruby parallel rendering over Ractors.</p>
+        <p class="card-more"><a href="/performance/">See the numbers →</a></p>
+      </div>
+      <div class="card">
+        <h3>Conformance</h3>
+        <p>PDF/A-4, PDF/UA-2, WTPDF and EPUB gates, rendering parity, schema validation and Ruby–Rust identity.</p>
+        <p class="card-more"><a href="/conformance/">Inspect the CI gates →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="next">
+    <h2>Where to start</h2>
+    <div class="actions">
+      <a class="button primary" href="/solutions/">Solutions by audience</a>
+      <a class="button" href="/compare/">Compare engines</a>
+      <a class="button" href="https://github.com/arrolio/design">Design set (00–14)</a>
+      <a class="button" href="https://github.com/arrolio/arrolio-rs/blob/main/CONTRIBUTING.md">Contributing</a>
+    </div>
+  </section>
+</Base>
