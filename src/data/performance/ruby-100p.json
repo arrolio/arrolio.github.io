@@ -1,0 +1,13 @@
+{
+  "tool": "arrolio-benchmark-100",
+  "page_count": 100,
+  "budgets": {
+    "total_seconds": 120.0,
+    "layout_seconds": 40.0,
+    "render_seconds": 80.0,
+    "peak_rss_kb": 1572864
+  },
+  "deterministic_asserted": true,
+  "baseline": "spec/fixtures/benchmarks/100p_baseline.json",
+  "source": "https://github.com/arrolio/arrolio-ruby/blob/main/scripts/benchmark_100.rb"
+}

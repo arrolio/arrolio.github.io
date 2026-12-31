@@ -1,0 +1,158 @@
+---
+import Base from '../layouts/Base.astro'
+
+const description =
+  'Arrolio case studies and integration guides: standards and regulatory publishing, government and legal accessibility, CJK and humanities editions, and embedded SaaS platforms, with Ruby, Python, TypeScript/WASM and Rust starting points.'
+const ruby = 'https://github.com/arrolio/arrolio-ruby'
+
+const studies = [
+  {
+    id: 'standards-production',
+    sector: 'Standards & regulatory publisher',
+    title: 'One reference layout across FO, CSS and structured XML',
+    challenge:
+      'Recommendations must match an established reference page-for-page and stay reproducible for decades, while teams author in XML, XSL-FO and CSS.',
+    solution:
+      'Compile XSL-FO 1.1, CSS Paged Media and structured XML into the same LayoutSpec. The pure-Ruby pipeline is the reference oracle; the Rust engine is differential-tested against it. A data-driven reconciliation policy separates raw similarity from reference-valid similarity and records stale reference slices explicitly.',
+    proof: [
+      ['OIML R 60-1 parity', '91.91% raw / 100% reference-valid across 28 pages; page 28 stale bibliography slice documented', '/conformance/#fidelity'],
+      ['Front ends', 'CSS Paged Media evaluator and XSL-FO 1.1 front end with typed ARO-CSS/ARO-FO diagnostics', '/models/#front-ends'],
+      ['Cross-runtime goldens', 'normal, vertical/RTL, cover image, CHAM and IDML cases pinned by SHA-256', `${ruby}/blob/main/spec/fixtures/cross_runtime/corpus.yml`],
+    ],
+    guide: 'Start from the parity policy and reconciliation engine; run rake parity:check and point the pipeline at your flavor directory.',
+  },
+  {
+    id: 'government-legal-accessibility',
+    sector: 'Government, legal & public sector',
+    title: 'PDF/UA-2 and WTPDF from a model, with a contrast report',
+    challenge:
+      'Accessibility deadlines require screen-reader-ready tagged PDFs and evidence of conformance, including contrast and structure, while procurement asks for tamper-evident deliverables.',
+    solution:
+      'Emit nested structure (tables with TH Scope/Headers, lists, figures with Alt, FENote footnotes, Formula ActualText, form widgets with TU/OBJR) from the PSM; validate PDF/UA-2, WTPDF 1.0 and PDF/A-4 with a runnable gate; audit WCAG 2.2 1.4.3 contrast with machine/manual separation; attach a signed C2PA-style provenance manifest that travels with the PDF.',
+    proof: [
+      ['Accessibility audit', 'Machine checks and manual/screen-reader checklist', '/accessibility/'],
+      ['Conformance ledger', 'Per-profile gates and downloadable evidence links', '/conformance/#claim-ledger'],
+      ['Provenance', 'Signed arrolio-provenance.json, verifiable with arrolio-provenance verify', `${ruby}/blob/main/lib/arrolio/provenance.rb`],
+    ],
+    guide: 'Select conformance: :pdfua2 (or wtpdf1a/pdfa4f), call VerifyConformance in CI, and enable provenance with an explicit timestamp and signing key.',
+  },
+  {
+    id: 'cjk-humanities',
+    sector: 'CJK & humanities publisher',
+    title: 'Vertical editions with scholar commentary layers',
+    challenge:
+      'Classical texts need vertical writing, group ruby, emphasis and reading marks, proper-name/book-title side-lines, scholar layers as OCGs, and reproducible layouts from annotated JSON.',
+    solution:
+      'Typography modules implement vrt2/vert, locl, IVS, Han-Latin spacing, punctuation compression/hanging, ruby tone marks, emphasis/reading marks, side-lines and vertical metrics. Frontend::Cham::Json adapts CHAM JSON into Content with resolved anchors and scholar layers; the Hanology corpus gate exercises horizontal and vertical layouts and OCG rendering.',
+    proof: [
+      ['Typography depth', 'OpenType/CJK modules and PSM/PDF integration', '/models/#han-vertical'],
+      ['CHAM corpus', '靜夜思, 老子·第一章, 鹽鐵論·本議 fixtures, performance and determinism gates', `${ruby}/tree/main/spec/fixtures/cham`],
+      ['Vertical writing', 'tb_rl/tb_lr flowable, character grid, classical furniture', '/models/#han-vertical'],
+    ],
+    guide: 'Compile CHAM JSON with Frontend::Cham.parse_json, build flowables with a vertical writing-mode LayoutSpec, and render with OCG layers.',
+  },
+  {
+    id: 'embedded-platforms',
+    sector: 'Embedded document platform / SaaS',
+    title: 'Deterministic, embeddable generation across runtimes',
+    challenge:
+      'Product teams need repeatable PDFs inside services, CI and browsers, with identical output across language bindings and no browser farm or license server.',
+    solution:
+      'A pure-Ruby reference pipeline plus a Rust core exposed through Ruby, Python, TypeScript/WASM and C ABI; canonical PSM/PPS/PDF goldens and a 100-page deterministic benchmark with timing/memory budgets; worker-safe contexts for parallel Ractors.',
+    proof: [
+      ['Cross-runtime golden corpus', 'Shared inputs and committed SHA-256 artifact manifest', `${ruby}/blob/main/scripts/cross_runtime_goldens.rb`],
+      ['100-page benchmark', 'Layout + PDF timing, peak RSS, determinism and regression gate', `${ruby}/blob/main/scripts/benchmark_100.rb`],
+      ['Developer hub', 'Bindings, CLI, embedding and language guides', '/developers/'],
+    ],
+    guide: 'Use the same corpus manifest and golden hashes in each runtime, run rake benchmark:pages100, and check deterministic bytes in CI.',
+  },
+]
+
+const guides = [
+  {
+    runtime: 'Ruby',
+    snippet: `Arrolio::ConfigDrivenPipeline.render(xml, io: io, flavor_dir: dir, conformance: :pdfua2, provenance: config)`,
+    href: `${ruby}/blob/main/README.md`,
+  },
+  {
+    runtime: 'Python',
+    snippet: `arrolio.render_pdf(xml, flavor, conformance="pdfua2")`,
+    href: 'https://github.com/arrolio/arrolio-py',
+  },
+  {
+    runtime: 'TypeScript / WASM',
+    snippet: `const pdf = await renderPdf(xml, flavor, { conformance: "pdfua2" })`,
+    href: 'https://github.com/arrolio/arrolio-ts',
+  },
+  {
+    runtime: 'Rust',
+    snippet: `pipeline.render_pdf(xml, &options)?`,
+    href: 'https://github.com/arrolio/arrolio-rs',
+  },
+]
+---
+
+<Base title="Case studies and integration guides — Arrolio" description={description}>
+  <header class="page-header">
+    <p class="eyebrow">Case studies &amp; guides</p>
+    <h1>From the 2027 bar to your pipeline</h1>
+    <p class="lede">
+      Four publishing contexts where Arrolio is put to work, the evidence that backs each claim,
+      and the starting point for your runtime.
+    </p>
+    <div class="actions">
+      <a class="button primary" href="/solutions/">Find your audience</a>
+      <a class="button" href="/accessibility/">Accessibility report</a>
+      <a class="button" href="/conformance/">Conformance ledger</a>
+    </div>
+  </header>
+
+  <section class="section" id="studies">
+    <h2>Case studies</h2>
+    <div class="cards">
+      {studies.map((study) => (
+        <div class="card" id={study.id}>
+          <p class="eyebrow">{study.sector}</p>
+          <h3>{study.title}</h3>
+          <p><strong>Challenge.</strong> {study.challenge}</p>
+          <p><strong>Solution.</strong> {study.solution}</p>
+          <p><strong>Starting point.</strong> {study.guide}</p>
+          <ul class="spec-list">
+            {study.proof.map(([label, text, href]) => (
+              <li><strong>{label}:</strong> <a href={href}>{text}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="guides">
+    <h2>Integration guides</h2>
+    <p>
+      All bindings expose the same model contracts and conformance options. Pick a runtime and
+      follow its repository quick start; the golden corpus and conformance gate apply unchanged.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Runtime</th><th>Minimal call</th><th>Repository</th></tr></thead>
+        <tbody>
+          {guides.map((guide) => (
+            <tr>
+              <td><strong>{guide.runtime}</strong></td>
+              <td><code>{guide.snippet}</code></td>
+              <td><a href={guide.href}>open</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <p>
+        CLI users can render with <code>arrolio2pdf input.xml out.pdf flavor --conformance pdfua2
+        --provenance provenance.json</code> and verify with <code>arrolio-provenance verify
+        out.pdf</code>.
+      </p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,151 @@
+---
+import Base from '../layouts/Base.astro'
+
+const description =
+  'Arrolio accessibility conformance: PDF/UA-2 and WTPDF 1.0 structure, PDF/A-4 families, WCAG 2.2 1.4.3 contrast audit with machine and manual checks, and a CI verification gate.'
+const ruby = 'https://github.com/arrolio/arrolio-ruby'
+
+const profiles = [
+  {
+    name: 'PDF/UA-2',
+    id: 'pdfua2',
+    checks: 'PDF 2.0 SSN structure tree (Table/TR/TH/TD Scope+Headers, L/LI/Lbl, Caption, Figure Alt, FENote, Formula ActualText, Form widgets), /Lang, /MarkInfo, /ViewerPreferences, /Tabs /S, /PageLabels',
+  },
+  {
+    name: 'WTPDF 1.0 — Accessibility',
+    id: 'wtpdf1a',
+    checks: 'WTPDF accessibility1.0 declaration plus the full PDF/UA-2 structure and form/link structure parent checks',
+  },
+  {
+    name: 'WTPDF 1.0 — Reuse',
+    id: 'wtpdf1r',
+    checks: 'WTPDF reuse1.0 declaration, structure roles/namespaces, headings, tables, Formula ActualText, figures alt, page labels',
+  },
+  {
+    name: 'PDF/A-4 / 4f / 4e',
+    id: 'pdfa4 · pdfa4f · pdfa4e',
+    checks: 'PDF 2.0, pdfaid:part 4 rev 2020, sRGB output intent, embedded fonts, deterministic /ID, conformance F/E and associated-file rules for 4f',
+  },
+]
+
+const machineChecks = [
+  ['WCAG 2.2 1.4.3 contrast', 'Every text run and placed annotation is evaluated against its background: 4.5:1 normal text, 3:1 large text (18pt, or 14pt bold).'],
+  ['PDF asset hash + signature', 'Provenance manifests verify the OpenSSL signature and the SHA-256 digest of page content streams; tampering fails verification.'],
+  ['Structure role validity', 'Role vocabulary, PDF 2.0 namespace, heading-level jumps, TH Scope, Formula ActualText and Figure Alt are checked by the verification gate.'],
+  ['Page labels and tabs', 'Catalog /PageLabels and /Tabs /S are required for PDF/UA-2 and WTPDF profiles.'],
+]
+
+const manualChecks = [
+  'WCAG 1.1.1 — alt text is meaningful for every figure and image',
+  'WCAG 1.3.1 — structure tree reading order and heading hierarchy with a screen reader',
+  'WCAG 1.4.1 — colour is not the only means of conveying information',
+  'WCAG 2.4.4 — link and annotation text describes its purpose in context',
+  'PDF/UA-2 — tag tree, form labels and ActualText verified with an assistive technology',
+]
+---
+
+<Base title="Accessibility and contrast audit — Arrolio" description={description}>
+  <header class="page-header">
+    <p class="eyebrow">Accessibility</p>
+    <h1>Accessible PDF by construction — and audited</h1>
+    <p class="lede">
+      Structure, language, alt text, ActualText, form labels and contrast are produced from the
+      layout model and checked by a runnable gate. The audit report separates machine-checkable
+      findings from the checks a human or screen reader must confirm.
+    </p>
+    <div class="actions">
+      <a class="button primary" href="/conformance/">Conformance ledger</a>
+      <a class="button" href={`${ruby}/blob/main/scripts/verify_conformance.rb`}>Verification gate</a>
+      <a class="button" href={`${ruby}/blob/main/lib/arrolio/conformance/contrast_audit.rb`}>Contrast audit</a>
+    </div>
+  </header>
+
+  <section class="section" id="profiles">
+    <h2>Conformance profiles and structure guarantees</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Profile</th><th>Identifier</th><th>What is checked</th></tr></thead>
+        <tbody>
+          {profiles.map((profile) => (
+            <tr>
+              <td><strong>{profile.name}</strong></td>
+              <td><code>{profile.id}</code></td>
+              <td>{profile.checks}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Run the gate on a representative document with
+      <code>rake conformance:verify</code> (or
+      <code>bundle exec ruby scripts/verify_conformance.rb</code>). The gate reports per-profile
+      rule results and exits non-zero on any failed profile; the optional external
+      <code>verapdf</code> CLI is detected when installed.
+    </p>
+  </section>
+
+  <section class="section" id="contrast">
+    <h2>WCAG 2.2 1.4.3 contrast report</h2>
+    <p>
+      <code>Arrolio::Conformance::ContrastAudit</code> audits laid-out Output::Page text boxes,
+      vertical/rotated text and placed annotations, or fill colours extracted from a rendered PDF.
+      It returns a typed report with per-element foreground, background, contrast ratio, font size,
+      large-text flag, required ratio and status.
+    </p>
+    <div class="cards">
+      <div class="card">
+        <h3>Normal text</h3>
+        <p>Minimum contrast <strong>4.5:1</strong> against the page background.</p>
+      </div>
+      <div class="card">
+        <h3>Large text</h3>
+        <p><strong>3:1</strong> for 18pt text, or 14pt bold and above.</p>
+      </div>
+      <div class="card">
+        <h3>Typed separation</h3>
+        <p>Machine checks and manual/screen-reader checks are reported separately, never merged into one score.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Machine-checkable</th><th>What it verifies</th></tr></thead>
+        <tbody>
+          {machineChecks.map(([label, text]) => (
+            <tr><td><strong>{label}</strong></td><td>{text}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <h3>Manual / screen-reader checks</h3>
+    <ul class="spec-list">
+      {manualChecks.map((check) => <li>{check}</li>)}
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <h2>Evidence and reproducibility</h2>
+    <ul class="spec-list">
+      <li>
+        <strong>Verification gate source:</strong>
+        <a href={`${ruby}/blob/main/lib/arrolio/conformance/verification_gate.rb`}>verification_gate.rb</a>
+        and <a href={`${ruby}/blob/main/scripts/verify_conformance.rb`}>scripts/verify_conformance.rb</a>.
+      </li>
+      <li>
+        <strong>Profile rules:</strong>
+        <a href={`${ruby}/blob/main/lib/arrolio/conformance/profile_registry.rb`}>profile_registry.rb</a>
+        and <a href={`${ruby}/blob/main/lib/arrolio/conformance/checks.rb`}>checks.rb</a>.
+      </li>
+      <li>
+        <strong>Contrast audit source and tests:</strong>
+        <a href={`${ruby}/blob/main/lib/arrolio/conformance/contrast_audit.rb`}>contrast_audit.rb</a>,
+        <a href={`${ruby}/blob/main/spec/arrolio/accessibility_conformance_spec.rb`}>accessibility_conformance_spec.rb</a>.
+      </li>
+      <li>
+        <strong>Structure tree and tagging:</strong>
+        <a href={`${ruby}/blob/main/lib/arrolio/renderer/structure_tree_builder.rb`}>structure_tree_builder.rb</a>
+        and <a href={`${ruby}/blob/main/lib/arrolio/renderer/pdf/tagging.rb`}>tagging.rb</a>.
+      </li>
+    </ul>
+  </section>
+</Base>
