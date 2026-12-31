@@ -31,8 +31,11 @@ and runs after every deploy.
 
 | Path | Content |
 |---|---|
-| `/` | Overview: the stack, the four models, brand and palette, ecosystem, get involved |
+| `/` | Overview: positioning for 2027, audiences, use cases, the stack, the four models, brand and palette, ecosystem |
+| `/solutions/` | Audiences and use cases: standards bodies, government/legal accessibility, scholarly, technical docs, CJK/humanities, embedded platforms |
 | `/models/` | Model reference: Content, LayoutSpec, PSM, PPS, front ends, Han annotations and vertical writing, outputs |
+| `/developers/` | Developer hub: Rust, Ruby, Python and TypeScript/WASM runtimes, front ends, playground, performance, conformance |
+| `/compare/` | Category comparison and the 2027 standard: PDF/UA-2, PDF 2.0, WTPDF, PDF/A-4, accessibility, determinism, vertical CJK |
 | `/language/` | The PSM and PPS model languages, syntax samples, Rust crate and Ruby gem |
 | `/blog/` | News index and posts (launch announcement: *Introducing Arrolio*) |
 | `/about/` | The name (arroyo + folio), logo and colours, the initiative, standards, get involved |

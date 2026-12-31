@@ -9,7 +9,7 @@ interface Props {
 
 const {
   title = 'Arrolio — paged media, modeled',
-  description = 'Arrolio is a model-centric paged-media engine: Content → LayoutSpec → PSM Paged Stream Model → PPS Page Presentation Stream → PDF 2.0, SVG, HTML/EPUB and IDML.',
+  description = 'Arrolio is the open, model-centric paged-media engine for accessible, standards-grade and multilingual documents: Content → LayoutSpec → PSM → PPS → PDF 2.0, SVG, HTML/EPUB and IDML.',
   noindex = false,
 } = Astro.props
 
@@ -18,11 +18,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString()
 const ogImage = new URL('/arrolio-logo-full-light.svg', Astro.site).toString()
 const year = new Date().getFullYear()
 const navItems = [
+  { label: 'Solutions', href: '/solutions/' },
   { label: 'Models', href: '/models/' },
-  { label: 'Languages', href: '/language/' },
-  { label: 'Playground', href: '/playground/' },
-  { label: 'Performance', href: '/performance/' },
+  { label: 'Developers', href: '/developers/' },
   { label: 'Conformance', href: '/conformance/' },
+  { label: 'Compare', href: '/compare/' },
   { label: 'News', href: '/blog/' },
   { label: 'About', href: '/about/' },
 ]
@@ -34,7 +34,7 @@ const jsonLd = {
   name: 'Arrolio',
   url: 'https://www.arrolio.org',
   description:
-    'Arrolio is a model-centric paged-media engine: Content → LayoutSpec → PSM Paged Stream Model → PPS Page Presentation Stream → PDF 2.0, SVG, HTML/EPUB and IDML.',
+    'Arrolio is the open, model-centric paged-media engine for accessible, standards-grade and multilingual documents: Content → LayoutSpec → PSM → PPS → PDF 2.0, SVG, HTML/EPUB and IDML.',
   sameAs: ['https://github.com/arrolio'],
 }
 ---
@@ -149,9 +149,14 @@ const jsonLd = {
           of Ribose, BSD-2-Clause.
         </p>
         <p class="footer-links">
+          <a href="/solutions/">Solutions</a>
+          <a href="/developers/">Developers</a>
+          <a href="/compare/">Compare</a>
+          <a href="/language/">Model languages</a>
+          <a href="/playground/">Playground</a>
+          <a href="/performance/">Performance</a>
           <a href="https://github.com/arrolio">GitHub</a>
           <a href="https://github.com/arrolio/design">Design</a>
-          <a href="https://github.com/arrolio/arrolio-rs">Rust</a>
           <a href="https://docs.rs/arrolio">docs.rs</a>
           <a href="https://github.com/arrolio/arrolio-ruby">Ruby</a>
           <a href="/blog/">News</a>

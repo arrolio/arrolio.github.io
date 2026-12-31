@@ -18,15 +18,92 @@ import Palette from '../components/Palette.astro'
     />
     <h1>Paged media, modeled.</h1>
     <p class="lede">
-      Arrolio is a model-centric paged-media system. A semantic document and a
-      typed layout language become a fully positioned Paged Stream Model, then a
-      Page Presentation Stream, then PDF 2.0, SVG, HTML/EPUB or IDML.
+      Arrolio is the open, model-centric paged-media engine for accessible,
+      standards-grade and multilingual documents. A semantic document and a
+      typed layout language become a fully positioned Paged Stream Model, then
+      a Page Presentation Stream, then PDF 2.0, SVG, HTML/EPUB or IDML.
     </p>
     <div class="actions">
-      <a class="button primary" href="/models/">Explore the models</a>
-      <a class="button" href="/language/">Model languages</a>
-      <a class="button" href="/about/">About Arrolio</a>
-      <a class="button" href="https://github.com/arrolio">GitHub</a>
+      <a class="button primary" href="/solutions/">Find your use case</a>
+      <a class="button" href="/models/">Explore the models</a>
+      <a class="button" href="/developers/">Developers</a>
+      <a class="button" href="/compare/">Compare Arrolio</a>
+    </div>
+  </section>
+
+
+  <section class="section" id="audiences">
+    <h2>Who Arrolio is for</h2>
+    <p class="section-lede">
+      Infrastructure for organizations that publish controlled, regulated,
+      scholarly or multilingual documents — where correctness, accessibility
+      and reproducibility are requirements.
+    </p>
+    <div class="cards">
+      <a class="card card-link" href="/solutions/#standards-bodies">
+        <h3>Standards &amp; regulatory publishers</h3>
+        <p>Reference-parity layout from XSL-FO/CSS/XML, PDF/A-4 and PDF/UA-2, deterministic and auditable output.</p>
+        <span class="card-more">Standards publishing →</span>
+      </a>
+      <a class="card card-link" href="/solutions/#government-legal">
+        <h3>Government, legal &amp; public sector</h3>
+        <p>Tagged PDF/UA-2 and WTPDF for the 2026–2027 accessibility deadlines, with forms and digital signatures.</p>
+        <span class="card-more">Accessible public documents →</span>
+      </a>
+      <a class="card card-link" href="/solutions/#scholarly-academic">
+        <h3>Scholarly &amp; academic publishing</h3>
+        <p>JATS/structured content, MathML, footnotes, indexes and EPUB/HTML from one presentation-free source.</p>
+        <span class="card-more">Books, journals, repositories →</span>
+      </a>
+      <a class="card card-link" href="/solutions/#technical-docs">
+        <h3>Technical documentation</h3>
+        <p>Keep your existing XML, XSL-FO and CSS pipelines; add typed diagnostics and a modern embeddable core.</p>
+        <span class="card-more">Docs and product content →</span>
+      </a>
+      <a class="card card-link" href="/solutions/#cjk-humanities">
+        <h3>CJK &amp; humanities publishing</h3>
+        <p>Vertical writing, ruby, 眉批 margin notes, 校勘 variants, marks and classical page furniture as model features.</p>
+        <span class="card-more">Vertical and Han publishing →</span>
+      </a>
+      <a class="card card-link" href="/solutions/#platform-embedded">
+        <h3>Embedded platforms &amp; SaaS</h3>
+        <p>Rust core, Python/Ruby/TypeScript/WASM bindings, no browser farm, byte-identical output at scale.</p>
+        <span class="card-more">Embed the engine →</span>
+      </a>
+    </div>
+    <p class="section-cta">
+      <a href="/solutions/">Explore all audiences and use cases →</a>
+    </p>
+  </section>
+
+  <section class="section" id="sota-2027">
+    <h2>Built for the 2027 compliance bar</h2>
+    <p class="section-lede">
+      The document market is moving from “renders a PDF” to “renders a
+      verifiable, accessible, structured publication”. Arrolio is designed
+      for that baseline.
+    </p>
+    <div class="cards">
+      <div class="card">
+        <h3>Accessible by construction</h3>
+        <p>PDF 2.0 tagged structure, PDF/UA-2, WTPDF 1.0 and PDF/A-4 families emitted from the layout model and gated with veraPDF in CI.</p>
+        <p class="card-more"><a href="/conformance/#standards">See the gates →</a></p>
+      </div>
+      <div class="card">
+        <h3>Deterministic and verifiable</h3>
+        <p>Byte-identical output from identical inputs, content-derived dates and open model contracts — audit-ready for automated and AI-assisted publishing.</p>
+        <p class="card-more"><a href="/conformance/#models">Determinism checks →</a></p>
+      </div>
+      <div class="card">
+        <h3>Multilingual and vertical</h3>
+        <p>First-class vertical CJK, ruby, Han annotation lanes, RTL and classical furniture — not browser CSS hacks.</p>
+        <p class="card-more"><a href="/models/#han-vertical">Vertical and Han →</a></p>
+      </div>
+      <div class="card">
+        <h3>One model, many inputs</h3>
+        <p>XSL-FO, CSS Paged Media, CHAM and IDML compile into the same LayoutSpec; PDF, SVG, HTML/EPUB and IDML render from the same PSM/PPS.</p>
+        <p class="card-more"><a href="/compare/">Compare Arrolio →</a></p>
+      </div>
     </div>
   </section>
 

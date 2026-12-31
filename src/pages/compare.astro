@@ -1,0 +1,269 @@
+---
+import Base from '../layouts/Base.astro'
+
+const description =
+  'How Arrolio compares with typographic engines, CSS paged-media tools, browser print pipelines and enterprise formatters — and the 2027 standard Arrolio is built for: PDF/UA-2, PDF 2.0, WTPDF, PDF/A-4, accessibility deadlines, deterministic bytes and vertical CJK.'
+
+const engines = [
+  {
+    name: 'Arrolio',
+    kind: 'Model-centric paged-media infrastructure (Rust core + Ruby, Python, TS/WASM)',
+    license: 'BSD-2-Clause, open source',
+    fit: 'Regulated, scholarly, multilingual and embedded document pipelines that need auditable conformance and reproducible output.',
+    difference:
+      'Content → LayoutSpec → PSM → PPS contract; XSL-FO, CSS, CHAM and IDML front ends; typed diagnostics; PDF/UA-2, WTPDF and PDF/A-4 profiles; vertical writing and Han lanes; deterministic byte-identical rendering.',
+  },
+  {
+    name: 'Typst',
+    kind: 'Modern markup typesetting language and compiler',
+    license: 'Apache-2.0',
+    fit: 'Fast authoring of clean technical documents, papers and reports with first-class math.',
+    difference:
+      'Typst defines a language and a strong typesetting engine. Arrolio keeps the document, layout and rendering models separate so multiple source syntaxes and outputs share one contract, with native XML/FO/CSS/IDML front ends and vertical CJK annotation lanes.',
+  },
+  {
+    name: 'Prince',
+    kind: 'Commercial CSS Paged Media formatter',
+    license: 'Commercial',
+    fit: 'Publishers with deep CSS expertise who need a mature, commercial CSS Paged Media implementation.',
+    difference:
+      'Prince is a CSS formatter; Arrolio is a model contract with CSS among several front ends, an open source Rust core, embeddable bindings, typed loss diagnostics and model-level vertical and annotation semantics.',
+  },
+  {
+    name: 'WeasyPrint',
+    kind: 'Python HTML/CSS-to-PDF library',
+    license: 'BSD-3-Clause',
+    fit: 'Web teams rendering HTML and CSS from Python who want a mature, scriptable open-source library.',
+    difference:
+      'WeasyPrint is HTML/CSS-first with system-library dependencies. Arrolio models the document and layout explicitly, compiles XSL-FO/CSS/IDML into the same LayoutSpec, ships precompiled Rust bindings and treats PDF/UA-2, PDF/A-4 and CJK vertical writing as first-class targets.',
+  },
+  {
+    name: 'Paged.js & Vivliostyle',
+    kind: 'Browser-based CSS Paged Media engines',
+    license: 'MIT / AGPL-3.0 (Vivliostyle)',
+    fit: 'Proofing CSS paged layouts and web-first publishing where a browser engine is acceptable.',
+    difference:
+      'Browser engines carry DOM and browser-print gaps (running content, cross-references, footnotes, tagging depth) and heavy runtime state. Arrolio is a headless deterministic layout core with model-level tagging, annotations, vertical writing and no browser process.',
+  },
+  {
+    name: 'Antenna House / Apache FOP',
+    kind: 'Enterprise and open-source XSL-FO formatters',
+    license: 'Commercial / Apache-2.0',
+    fit: 'Existing XSL-FO estates that need an established formatter.',
+    difference:
+      'Arrolio accepts XSL-FO as a front end into a modern open model, where FOP carries legacy area-tree architecture and limited vertical/accessibility support. You can keep XSL-FO inputs while moving to PDF 2.0, PDF/UA-2 and multi-language bindings.',
+  },
+  {
+    name: 'Headless Chromium',
+    kind: 'Browser print-to-PDF',
+    license: 'BSD-style',
+    fit: 'Simple web-page-to-PDF capture where browser layout is the intended output.',
+    difference:
+      'Chromium print has limited CSS paged-media features (running headers from content, cross-references, footnotes, vertical CJK fidelity) and is difficult to embed deterministically. Arrolio owns line/page breaking, tagging and output bytes.',
+  },
+  {
+    name: 'LaTeX',
+    kind: 'Scientific typesetting system',
+    license: 'LPPL',
+    fit: 'Math-heavy academic authoring with a large package ecosystem.',
+    difference:
+      'LaTeX is an authoring language with a large ecosystem, not an embeddable model contract. Arrolio keeps structured content and layout data separate, supports MathML, enables deterministic multi-target output and exposes simple programmable bindings.',
+  },
+]
+
+const bar2027 = [
+  {
+    title: 'PDF 2.0 + PDF/UA-2 + WTPDF',
+    text:
+      'PDF 2.0 is the baseline for modern tagged PDF. PDF/UA-2 (ISO 14289-2:2024) and WTPDF 1.0 share its file-format foundation; Arrolio emits tagged structure trees, marked content, /Lang, MathML and accessibility profiles from the PSM.',
+  },
+  {
+    title: 'PDF/A-4 families',
+    text:
+      'Long-term archival output — PDF/A-4, 4f and 4e — is part of the renderer profile surface, validated with veraPDF in CI alongside PDF/UA-2 and WTPDF gates.',
+  },
+  {
+    title: 'Accessibility deadlines',
+    text:
+      'The European Accessibility Act applies from June 2025; ADA Title II WCAG requirements reach state and local governments in April 2026 and April 2027. Automated PDF/UA validation plus structure-aware rendering is no longer optional for public documents.',
+  },
+  {
+    title: 'Verifiable, deterministic bytes',
+    text:
+      'AI-assisted and automated publishing needs provenance and reproducibility. Arrolio renders byte-identical PDFs from identical inputs, with metadata dates taken from content — making audits, signatures and content-credential workflows (C2PA/ISO directions) meaningful.',
+  },
+  {
+    title: 'Multilingual and vertical by design',
+    text:
+      'CJK vertical writing, ruby and Han annotation lanes, RTL scripts and classical page furniture are modeled explicitly rather than patched through CSS or browser quirks.',
+  },
+  {
+    title: 'Structured content for machines',
+    text:
+      'Structured authoring (JATS, DITA-style XML, Metanorma, CHAM) is the durable source of truth; Arrolio compiles it to paged and reflowable outputs without making page geometry the document model.',
+  },
+]
+
+const pillars = [
+  {
+    title: 'Contract over renderer',
+    text:
+      'Content, LayoutSpec, PSM and PPS are typed, schematized and deterministic. Renderers and front ends are replaceable; the contract is the product.',
+  },
+  {
+    title: 'Conformance ledger, not claims',
+    text:
+      'Every mapped construct has a schema; every unmapped construct emits a typed diagnostic. CI runs veraPDF, corpus parity, schema validation and Ruby–Rust differential checks.',
+  },
+  {
+    title: 'One model, many inputs and outputs',
+    text:
+      'XSL-FO, CSS Paged Media, CHAM, IDML and native JSON compile into the same LayoutSpec; PDF, SVG, HTML/EPUB and IDML render from the same PSM/PPS.',
+  },
+  {
+    title: 'Vertical CJK and Han annotations first-class',
+    text:
+      'UAX #50 orientation, kinsoku, tate-chu-yoko, character grids, ruby, margin commentary, marks, side-lines, interlinear variants and OCG layers are model features.',
+  },
+  {
+    title: 'Embeddable, deterministic core',
+    text:
+      'A Rust engine with Python, Ruby, TypeScript/WASM and CLI bindings: no browser farm, no stateful server, byte-reproducible output across runtimes.',
+  },
+]
+---
+
+<Base title="Compare Arrolio — 2027 paged-media bar" description={description}>
+  <header class="page-header">
+    <p class="eyebrow">Compare</p>
+    <h1>Built for the 2027 paged-media bar</h1>
+    <p class="lede">
+      The market has great tools for HTML-to-PDF, CSS typesetting and
+      authoring. Arrolio is different: it is the open, model-centric contract
+      and deterministic engine underneath those workflows — designed for
+      accessibility, standards publishing, multilingual typography and
+      verifiable output.
+    </p>
+    <div class="actions">
+      <a class="button primary" href="#matrix">Compare engines</a>
+      <a class="button" href="#bar-2027">The 2027 bar</a>
+      <a class="button" href="/conformance/">Validate the claims</a>
+    </div>
+  </header>
+
+  <section class="section" id="matrix">
+    <h2>How Arrolio fits the landscape</h2>
+    <p class="section-lede">
+      A category view, not a benchmark. The best choice depends on your input
+      syntax, compliance target and embedding context; Arrolio's distinct role
+      is the open model contract plus a compliance-grade Rust engine.
+    </p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Engine</th>
+            <th>What it is</th>
+            <th>Best fit</th>
+            <th>Where Arrolio differs</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            engines.map((engine) => (
+              <tr>
+                <td><strong>{engine.name}</strong><br /><small>{engine.license}</small></td>
+                <td>{engine.kind}</td>
+                <td>{engine.fit}</td>
+                <td>{engine.difference}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <p>
+        Vendor features and licenses change. This matrix describes the
+        categories and the design position of each tool; evaluate against
+        your own corpus and standards profile. The Arrolio claims are backed by
+        <a href="/conformance/">published CI gates</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="bar-2027">
+    <h2>The 2027 standard</h2>
+    <p class="section-lede">
+      What buyers, regulators and publishing platforms will expect from a
+      production document pipeline by 2027 — and where Arrolio stands.
+    </p>
+    <div class="cards">
+      {
+        bar2027.map((item) => (
+          <article class="card">
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section" id="usp">
+    <h2>Arrolio's unique position</h2>
+    <div class="cards">
+      {
+        pillars.map((pillar) => (
+          <article class="card">
+            <h3>{pillar.title}</h3>
+            <p>{pillar.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section" id="honest-status">
+    <h2>What we are still finishing</h2>
+    <p class="section-lede">
+      We publish the gaps as loudly as the wins. The current engineering
+      backlog is tracked in the open repositories and design set.
+    </p>
+    <ul class="spec-list">
+      <li>
+        <strong>Standards coverage depth:</strong> expand veraPDF conformance
+        gates across every language binding and sample document, including
+        PDF/UA-2 and WTPDF edge cases.
+      </li>
+      <li>
+        <strong>Front-end breadth:</strong> grow CSS Paged Media, XSL-FO and
+        IDML coverage against real corpora, with typed diagnostics for every
+        unmapped construct.
+      </li>
+      <li>
+        <strong>Typography depth:</strong> OpenType vertical metrics and
+        alternates (vert/vrt2, vmtx/vhea/VORG), variable fonts, punctuation
+        compression and Ruby/annotation refinements.
+      </li>
+      <li>
+        <strong>Ecosystem proof:</strong> more published case studies,
+        conformance badges, benchmarks and integration guides for
+        vendors and standards bodies.
+      </li>
+    </ul>
+    <p class="section-cta">
+      <a href="https://github.com/arrolio/design">Follow the roadmap and design set →</a>
+    </p>
+  </section>
+
+  <section class="section" id="next">
+    <h2>Evaluate Arrolio on your document</h2>
+    <div class="actions">
+      <a class="button primary" href="/playground/">Try the playground</a>
+      <a class="button" href="/solutions/">Solutions by audience</a>
+      <a class="button" href="/developers/">Developer hub</a>
+      <a class="button" href="/conformance/">Conformance</a>
+    </div>
+  </section>
+</Base>

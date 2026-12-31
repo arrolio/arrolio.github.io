@@ -1,0 +1,241 @@
+---
+import Base from '../layouts/Base.astro'
+import Pipeline from '../components/Pipeline.astro'
+
+const description =
+  'Arrolio for standards bodies, government and legal publishers, scholarly and academic publishing, technical documentation, CJK and humanities publishing, and embedded document platforms. Accessible PDF/UA-2 and PDF/A-4, deterministic output, vertical writing and annotation lanes.'
+
+const audiences = [
+  {
+    id: 'standards-bodies',
+    title: 'Standards & regulatory publishers',
+    pain:
+      'Recommendations, regulations and technical standards must match a reference layout page-for-page, carry controlled metadata, and stay reproducible years later.',
+    answer:
+      'XSL-FO, CSS Paged Media and structured XML compile into one LayoutSpec; the Rust core and Ruby reference oracle are differential-tested against the reference PDF; PDF/A-4 and PDF/UA-2 are emitted with a typed diagnostic ledger instead of silent drops.',
+    links: [
+      { label: 'Conformance gates', href: '/conformance/' },
+      { label: 'OIML r060/1 parity', href: '/conformance/#fidelity' },
+      { label: 'Model contracts', href: '/models/' },
+    ],
+  },
+  {
+    id: 'government-legal',
+    title: 'Government, legal & public-sector publishing',
+    pain:
+      'Accessibility deadlines (European Accessibility Act, ADA Title II in 2026–2027, Section 508, UK PSBAR) make tagged, screen-reader-ready PDFs mandatory — while procurement also asks for verifiable, tamper-evident deliverables.',
+    answer:
+      'One pipeline emits PDF 2.0 tagged structure, PDF/UA-2 and WTPDF accessibility profiles, PDF/A-4 families, forms and digital signatures. Output is deterministic and byte-reproducible, so a published document can be re-generated and checked rather than trusted by eye.',
+    links: [
+      { label: 'Conformance and veraPDF gates', href: '/conformance/#standards' },
+      { label: 'Accessibility use case', href: '#accessible-pdf' },
+      { label: 'Digital signatures and forms', href: '/models/#outputs' },
+    ],
+  },
+  {
+    id: 'scholarly-academic',
+    title: 'Scholarly & academic publishing',
+    pain:
+      'Journals, books and repositories need JATS/structured content, MathML, footnotes, back-of-book indexes, multilingual titles and EPUB/HTML companion outputs from a single source of truth.',
+    answer:
+      'Content is presentation-free and front ends project JATS/Metanorma, CSS and XSL-FO into the same models. The same PSM renders print-ready PDF, reflowable HTML/EPUB and SVG, with MathML and anchored annotations preserved through layout.',
+    links: [
+      { label: 'Content and publication models', href: '/models/#content' },
+      { label: 'Outputs', href: '/models/#outputs' },
+      { label: 'Performance numbers', href: '/performance/' },
+    ],
+  },
+  {
+    id: 'technical-docs',
+    title: 'Technical documentation & product content',
+    pain:
+      'Doc teams have years of DITA-like XML, XSL-FO and CSS stylesheets, and need PDFs in CI without a headless browser farm or an opaque commercial formatter.',
+    answer:
+      'The XSL-FO and CSS Paged Media front ends compile existing vocabularies into LayoutSpec and report every unsupported construct as a typed diagnostic. Embed the engine in Rust, Python, Ruby, TypeScript or WASM and render inside your existing build.',
+    links: [
+      { label: 'CSS and FO front ends', href: '/models/#front-ends' },
+      { label: 'Developer hub', href: '/developers/' },
+      { label: 'Compare engines', href: '/compare/' },
+    ],
+  },
+  {
+    id: 'cjk-humanities',
+    title: 'CJK, classical Chinese & humanities publishing',
+    pain:
+      'Vertical writing, ruby, 眉批 margin notes, 校勘 variants, 圈點 marks, character grids and classical page furniture are afterthoughts in browser and Western layout engines.',
+    answer:
+      'Vertical writing (tb_rl/tb_lr), UAX #50 text orientation, tate-chu-yoko, kinsoku, character grids, classical furniture, annotation lanes and CHAM scholar layers are first-class in the model — not CSS hacks.',
+    links: [
+      { label: 'Vertical and Han annotations', href: '/models/#han-vertical' },
+      { label: 'CHAM compilation', href: '/models/#front-ends' },
+      { label: 'Design set', href: 'https://github.com/arrolio/design' },
+    ],
+  },
+  {
+    id: 'platform-embedded',
+    title: 'Embedded document platforms & SaaS',
+    pain:
+      'Product teams need deterministic PDF generation at scale inside a service, CI job or browser — with no external browser process, no license server and no hidden state.',
+    answer:
+      'A Rust core with precompiled Python, Ruby, TypeScript/WASM bindings, a stateless deterministic pipeline and worker-safe contexts. Byte-identical output makes caches, signatures and audits tractable.',
+    links: [
+      { label: 'Developer hub', href: '/developers/' },
+      { label: 'Playground (browser WASM)', href: '/playground/' },
+      { label: 'Performance', href: '/performance/' },
+    ],
+  },
+]
+
+const useCases = [
+  {
+    id: 'accessible-pdf',
+    title: 'Accessible PDF by construction',
+    text:
+      'Structure tree, marked content, language, alt text, forms, tables and MathML are emitted from the layout model. PDF/UA-2, WTPDF and PDF/A-4 profiles are selected by name and validated in CI with veraPDF.',
+    href: '/conformance/#standards',
+    cta: 'See the validation gates',
+  },
+  {
+    id: 'standards-production',
+    title: 'Standards and recommendations production',
+    text:
+      'Replace brittle XSL-FO toolchains with a model-first pipeline while keeping the reference geometry. The OIML r060/1 fixture is measured against the reference PDF on every change.',
+    href: '/conformance/#fidelity',
+    cta: 'See the parity gate',
+  },
+  {
+    id: 'multilingual-books',
+    title: 'Multilingual and vertical books',
+    text:
+      'Produce Latin, RTL and CJK vertical editions from the same Content with different LayoutSpecs; ruby, margin commentary, side-lines, interlinear collation and classical furniture travel with the text.',
+    href: '/models/#han-vertical',
+    cta: 'Vertical writing and lanes',
+  },
+  {
+    id: 'migration',
+    title: 'Migrate XSL-FO, CSS and IDML',
+    text:
+      'Import existing XSL-FO stylesheets, CSS Paged Media, CHAM annotation streams and IDML packages. Every unmapped construct appears in the typed loss ledger — never a silent omission.',
+    href: '/models/#front-ends',
+    cta: 'See front ends and IDML',
+  },
+  {
+    id: 'verifiable-generation',
+    title: 'Verifiable, reproducible generation',
+    text:
+      'Byte-identical PDFs from identical inputs; metadata dates come from content, never the clock. Determinism and provenance-ready metadata make automated and AI-assisted publishing auditable.',
+    href: '/conformance/#models',
+    cta: 'See determinism checks',
+  },
+  {
+    id: 'embedded-at-scale',
+    title: 'Embed in your platform',
+    text:
+      'Run the same engine in a Rust service, Python pipeline, Ruby job, Node or browser WASM — with one contract and identical output across bindings.',
+    href: '/developers/',
+    cta: 'Start building',
+  },
+]
+---
+
+<Base title="Solutions — audiences and use cases — Arrolio" description={description}>
+  <header class="page-header">
+    <p class="eyebrow">Solutions</p>
+    <h1>Built for the pages that must be right</h1>
+    <p class="lede">
+      Arrolio is infrastructure for organizations that publish controlled,
+      regulated, scholarly or multilingual documents. Choose your audience and
+      use case below to see the relevant proof, models and starting point.
+    </p>
+    <div class="actions">
+      <a class="button primary" href="#audiences">Find your audience</a>
+      <a class="button" href="#use-cases">Browse use cases</a>
+      <a class="button" href="/compare/">Compare Arrolio</a>
+    </div>
+  </header>
+
+  <section class="section" id="audiences">
+    <h2>Who Arrolio is for</h2>
+    <p class="section-lede">
+      Six publishing contexts where layout correctness, compliance and
+      reproducibility are product requirements — not nice-to-haves.
+    </p>
+    <div class="cards">
+      {
+        audiences.map((audience) => (
+          <article class="card" id={audience.id}>
+            <h3>{audience.title}</h3>
+            <p><strong>The pressure:</strong> {audience.pain}</p>
+            <p><strong>Arrolio's answer:</strong> {audience.answer}</p>
+            <p class="card-more">
+              {audience.links.map((link, index) => (
+                <>
+                  {index > 0 && ' · '}
+                  <a href={link.href}>{link.label} →</a>
+                </>
+              ))}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section" id="use-cases">
+    <h2>What customers build</h2>
+    <p class="section-lede">
+      Start from the outcome you need. Each path leads to the models, proof
+      and code behind it.
+    </p>
+    <div class="cards">
+      {
+        useCases.map((item) => (
+          <article class="card" id={item.id}>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+            <p class="card-more">
+              <a href={item.href}>{item.cta} →</a>
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section" id="architecture">
+    <h2>One contract from content to output</h2>
+    <Pipeline />
+    <p class="section-lede" style="margin-top: 1rem">
+      Content says what the text is. LayoutSpec says how it becomes pages. The
+      PSM is the fully positioned layout model, and the PPS is the per-page
+      rendering stream. XSL-FO, CSS Paged Media, CHAM and IDML are front ends
+      into the same contract; PDF 2.0, SVG, HTML/EPUB and IDML are outputs.
+    </p>
+  </section>
+
+  <section class="section" id="evaluate">
+    <h2>Evaluate with evidence</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Check the gates</h3>
+        <p>Every conformance and parity claim names the CI job that enforces it.</p>
+        <p class="card-more"><a href="/conformance/">Conformance →</a></p>
+      </div>
+      <div class="card">
+        <h3>Try the engine</h3>
+        <p>Render a document and inspect the PSM in your browser, or install a binding.</p>
+        <p class="card-more"><a href="/playground/">Playground →</a></p>
+      </div>
+      <div class="card">
+        <h3>See the difference</h3>
+        <p>How Arrolio positions against browser, CSS and typesetting engines for the 2027 compliance bar.</p>
+        <p class="card-more"><a href="/compare/">Compare Arrolio →</a></p>
+      </div>
+      <div class="card">
+        <h3>Talk to the maintainers</h3>
+        <p>Arrolio is an open-source project of Ribose; enterprise support and integration are available.</p>
+        <p class="card-more"><a href="https://www.ribose.com">Ribose →</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
