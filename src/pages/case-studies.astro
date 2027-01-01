@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro'
 const description =
   'Arrolio case studies and integration guides: standards and regulatory publishing, government and legal accessibility, CJK and humanities editions, and embedded SaaS platforms, with Ruby, Python, TypeScript/WASM and Rust starting points.'
 const ruby = 'https://github.com/arrolio/arrolio-ruby'
+const rs = 'https://github.com/arrolio/arrolio-rs'
 
 const studies = [
   {
@@ -15,7 +16,7 @@ const studies = [
     solution:
       'Compile XSL-FO 1.1, CSS Paged Media and structured XML into the same LayoutSpec. The pure-Ruby pipeline is the reference oracle; the Rust engine is differential-tested against it. A data-driven reconciliation policy separates raw similarity from reference-valid similarity and records stale reference slices explicitly.',
     proof: [
-      ['OIML R 60-1 parity', '91.91% raw / 100% reference-valid across 28 pages; page 28 stale bibliography slice documented', '/conformance/#fidelity'],
+      ['OIML R 60-1 parity', '91.98% raw / 100% reference-valid across 28 pages (policy floor 91.91%); page 28 stale bibliography slice documented', '/conformance/#fidelity'],
       ['Front ends', 'CSS Paged Media evaluator and XSL-FO 1.1 front end with typed ARO-CSS/ARO-FO diagnostics', '/models/#front-ends'],
       ['Cross-runtime goldens', 'normal, vertical/RTL, cover image, CHAM and IDML cases pinned by SHA-256', `${ruby}/blob/main/spec/fixtures/cross_runtime/corpus.yml`],
     ],
@@ -66,6 +67,22 @@ const studies = [
     ],
     guide: 'Use the same corpus manifest and golden hashes in each runtime, run rake benchmark:pages100, and check deterministic bytes in CI.',
   },
+    {
+    id: 'technical-frames-idml',
+    sector: 'Technical documentation & InDesign interoperability',
+    title: 'Frame/story authoring, IDML interchange and Java-free FO rendering',
+    challenge:
+      'Technical publishers need threaded frames, footnotes, tables and mixed CJK/vertical pages; teams hand off InDesign templates and legacy XSL-FO pipelines without a JVM in production or a browser farm.',
+    solution:
+      'Model the document as a typed frame/story document (styles, spreads, page items, threading, notes, tables, anchored items, sections) in Rust and Loom; compile to LayoutSpec, flow rules and arrolio.layout_stream v1 JSONL; render XSL-FO 1.1 directly through the pure-Rust FO-XML → PDF API, handing prepress profiles and attachments to eikogram-pdf while Arrolio owns layout and provenance policy.',
+    proof: [
+      ['Frame/story composition', 'Threaded chains, bounded anchored wrap, notes, table splits and vertical justification', `${rs}/pull/214`],
+      ['Streaming protocol', 'FlowEvent → PageEvent → PdfSink JSONL, chunk invariance, limits and shared goldens', `${rs}/blob/main/docs/layout-stream-protocol.md`],
+      ['Vertical/CJK and AXF', 'FOP vertical fixture golden and 186-entry AXF catalog with typed diagnostics', `${rs}/blob/main/docs/fop-vertical-cjk.md`],
+      ['FO-XML → PDF', 'Pure-Rust FO compile/layout/render API with CLI, C ABI, wasm and prepress profiles', `${rs}/pull/213`],
+    ],
+    guide: 'Author a frame document in Loom or import IDML, run parity_gate.sh, and render XSL-FO with arrolio fo-pdf using --base-dir and --font-dir.',
+  },
 ]
 
 const guides = [
@@ -97,7 +114,7 @@ const guides = [
     <p class="eyebrow">Case studies &amp; guides</p>
     <h1>From the 2027 bar to your pipeline</h1>
     <p class="lede">
-      Four publishing contexts where Arrolio is put to work, the evidence that backs each claim,
+      Five publishing contexts where Arrolio is put to work, the evidence that backs each claim,
       and the starting point for your runtime.
     </p>
     <div class="actions">

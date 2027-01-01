@@ -140,6 +140,44 @@ const frontEnds = [
     </div>
   </section>
 
+  <section class="section" id="wave-2">
+    <h2>Wave-2 authoring, streaming and Java-free FO</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Streaming sessions</h3>
+        <p>Feed <code>arrolio.layout_stream</code> v1 FlowEvent JSON Lines in arbitrary chunks; read
+          canonical PageEvent lines and finalize PDF through the PdfSink. Bounded limits, deterministic
+          digests and cross-runtime golden fixtures.</p>
+        <p class="card-more"><a href="https://github.com/arrolio/arrolio-rs/blob/main/docs/layout-stream-protocol.md">Protocol and goldens →</a></p>
+      </div>
+      <div class="card">
+        <h3>Frame/IDML authoring in Loom</h3>
+        <p>Typed <code>Loom::Models::FrameDocument</code> with styles, spreads, pages, threading,
+          notes, tables, anchored items and sections; compiles to LayoutSpec, flow rules and stream
+          events. FOP/AXF extension mapping emits typed diagnostics. IDML fixtures cover threaded
+          stories and footnotes.</p>
+        <p class="card-more"><a href="https://github.com/arrolio/loom">Loom repo →</a> ·
+          <a href="https://github.com/arrolio/arrolio-ruby/tree/main/spec/fixtures/idml">IDML fixtures →</a></p>
+      </div>
+      <div class="card">
+        <h3>FO-XML → PDF without a JVM</h3>
+        <p><code>arrolio fo-pdf input.fo -o out.pdf</code> or <code>fo_pdf::render_pdf</code> accepts
+          XSL-FO 1.1, a base directory, font dirs/paths and an output profile; returns PDF bytes, typed
+          diagnostics, PSM/PPS and optional layout-stream JSONL. Prepress writers come from
+          eikogram-pdf.</p>
+        <p class="card-more"><a href="https://github.com/arrolio/arrolio-rs/blob/main/docs/fo-pdf-api.md">FO-XML→PDF API →</a></p>
+      </div>
+      <div class="card">
+        <h3>Vertical, CJK and AXF</h3>
+        <p>FOP-compatible Japanese numerals and page-number formats, writing-mode propagation to page
+          furniture, vertical PDFVert golden, and the 186-entry Antenna House extension registry with
+          mapped/preserved/unsupported classes.</p>
+        <p class="card-more"><a href="https://github.com/arrolio/arrolio-rs/blob/main/docs/fop-vertical-cjk.md">FOP vertical/CJK →</a> ·
+          <a href="https://github.com/arrolio/arrolio-rs/blob/main/docs/axf-compatibility.md">AXF catalog →</a></p>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="tools">
     <h2>Tools and proof for developers</h2>
     <div class="cards">
@@ -171,7 +209,7 @@ const frontEnds = [
     <div class="actions">
       <a class="button primary" href="/solutions/">Solutions by audience</a>
       <a class="button" href="/compare/">Compare engines</a>
-      <a class="button" href="https://github.com/arrolio/design">Design set (00–14)</a>
+      <a class="button" href="https://github.com/arrolio/design">Design set (00–17)</a>
       <a class="button" href="https://github.com/arrolio/arrolio-rs/blob/main/CONTRIBUTING.md">Contributing</a>
     </div>
   </section>

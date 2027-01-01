@@ -76,6 +76,23 @@ const ciIsLive = liveCiBenchmark !== null
   </section>
 
 
+  <section class="section" id="wave2-gate">
+    <h2>Wave-2 parity gate</h2>
+    <p>
+      The <a href={`${rs}/blob/main/scripts/parity_gate.sh`}><code>parity_gate.sh</code></a> script runs the
+      consolidated wave-2 targets: layout goldens, determinism gates, PDF conformance, AXF extension
+      registry, stream protocol goldens, vertical/CJK fixtures, visual-diff harness, composition,
+      OIML parity and the performance budget. Baselines and known blockers are recorded in
+      <a href={`${rs}/blob/main/docs/parity-gate.md`}>docs/parity-gate.md</a>; the streaming protocol
+      golden fixtures pin canonical PageEvent JSONL and PageArtifact digests, and the normalized
+      PDF golden manifest schema is shared with MXG and eikogram-pdf.
+    </p>
+    <div class="code-block">
+      <div class="code-caption">Reproduce the consolidated gate</div>
+      <pre><code>scripts/parity_gate.sh</code></pre>
+    </div>
+  </section>
+
   <section class="section" id="ruby-100p">
     <h2>Ruby 100-page deterministic benchmark</h2>
     <p>
