@@ -8,7 +8,7 @@ tags:
   - arrolio
 ---
 
-As 2026 closes and 2027 begins, the Arrolio team thanks everyone who read the introduction, installed a runtime, tried the playground and reported findings on their own documents during the year, and wishes the community a happy New Year. The year introduced Arrolio as a model-centric paged-media system on 2026-12-25 and, over the closing days of December, carried the release line from its launch versions through the CSS Paged Media evaluator, the XSL-FO 1.1 front end, the IDML codec, vertical and Han typography with the CHAM corpus, the PDF/UA-2, WTPDF and PDF/A-4 conformance profiles, the WCAG contrast audit, signed provenance manifests, the 100-page deterministic benchmark and the cross-runtime golden corpus.
+As 2026 closes and 2027 begins, we thank everyone who read the introduction, installed a runtime, tried the playground and reported findings on their own documents during the year. We wish you a happy New Year. The year introduced Arrolio as a model-centric paged-media system on 2026-12-25 and, over the closing days of December, carried the release line from its launch versions through the CSS Paged Media evaluator, the XSL-FO 1.1 front end, the IDML codec, vertical and Han typography with the CHAM corpus, the PDF/UA-2, WTPDF and PDF/A-4 conformance profiles, the WCAG contrast audit, signed provenance manifests, the 100-page deterministic benchmark and the cross-runtime golden corpus.
 
 ## The year 2026 introduced Arrolio as a model-centric paged-media system
 
@@ -42,7 +42,7 @@ The project states what is outside the current implementation in the same place 
 
 ## The Arrolio team thanks the community and wishes a happy New Year
 
-The Arrolio team is grateful to the users who installed the Ruby gem, the Rust crate and the bindings, ran the playground and the conformance gates, and reported differences on their own documents during the year. The team wishes the community a happy New Year and a productive 2027. The project enters the year with the same rule that guided its first release: measured evidence and complete sentences about limits come before claims.
+We are grateful to the users who installed the Ruby gem, the Rust crate and the bindings, ran the playground and the conformance gates, and reported differences on their own documents during the year. We wish you a happy New Year and a productive 2027. The project enters the year with the same rule that guided its first release: measured evidence and complete sentences about limits come before claims.
 
 ## Where to start
 
