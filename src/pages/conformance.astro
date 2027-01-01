@@ -85,11 +85,11 @@ const ruby = 'https://github.com/arrolio/arrolio-ruby'
     </p>
     <div class="cards">
       <div class="card">
-        <h3>93.42%</h3>
-        <p>text similarity over all 28 pages against the reference</p>
+        <h3>91.98%</h3>
+        <p>raw text similarity over all 28 pages against the reference (2027-01-01 parity gate; Ruby policy floor 91.91%)</p>
       </div>
       <div class="card">
-        <h3>95.02%</h3>
+        <h3>100%</h3>
         <p>on the reference-valid pages (1–27; see the note below)</p>
       </div>
       <div class="card">
@@ -168,8 +168,9 @@ const ruby = 'https://github.com/arrolio/arrolio-ruby'
           </tr>
           <tr>
             <td>OIML R 60-1 parity</td>
-            <td>Raw 91.91% overall (28/28 pages); 100% reference-valid over 27 pages; page 28 is a
-              documented stale truncated bibliography slice (12 source entries vs 6 reference entries)</td>
+            <td>91.98% raw overall (28/28 pages) in the Rust parity gate; 100% reference-valid over 27 pages;
+              page 28 is a documented stale truncated bibliography slice (12 source entries vs 6 reference entries);
+              the Ruby reconciliation policy floor is 91.91%</td>
             <td><a href={`${ruby}/blob/main/flavors/oiml/parity_policy.yml`}>parity_policy.yml</a> ·
               <a href={`${ruby}/blob/main/scripts/parity_check.rb`}>parity_check.rb</a></td>
           </tr>
@@ -207,6 +208,85 @@ const ruby = 'https://github.com/arrolio/arrolio-ruby'
       <a href={`${ruby}/tree/main/spec/fixtures/cham`}>CHAM Hanology corpus fixtures</a>,
       <a href={`${ruby}/blob/main/spec/fixtures/benchmarks/100p_baseline.json`}>100-page benchmark baseline</a>,
       <a href={`${ruby}/blob/main/spec/arrolio/accessibility_conformance_spec.rb`}>accessibility and contrast spec</a>.
+    </p>
+  </section>
+
+  <section class="section" id="wave2">
+    <h2>Wave-2 contracts — streaming, frames, vertical/CJK and Java-free FO</h2>
+    <p>
+      The 2027 wave-2 work is split one-owner-per-concern across the stack: Arrolio owns layout,
+      PSM/PPS, conformance/accessibility/provenance policy and front ends; eikogram-pdf owns PDF
+      bytes, prepress and conformance writers; leptris/moxml own XML/XPath/XSLT; omnizip owns ZIP;
+      fontist/fontisan own font discovery and shaping. Every item below links to the merged code,
+      design contract, fixtures or an open PR tracking the remaining piece.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Contract</th><th>Status / evidence</th><th>Code, gate or artifact</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Streaming layout protocol <code>arrolio.layout_stream</code> v1</td>
+            <td>FlowEvent → PageEvent → PdfSink JSONL envelopes, canonical sorted-key lines, chunk
+              invariance (including UTF-8 splits), bounded limits, typed errors, PageArtifact
+              SHA-256 digests, shared golden corpus; C ABI, wasm and Ruby/Python/TS sessions</td>
+            <td><a href={`${rs}/blob/main/docs/layout-stream-protocol.md`}>protocol</a> ·
+              <a href={`${rs}/blob/main/crates/arrolio/tests/stream_protocol_goldens.rs`}>goldens</a> ·
+              <a href={`${rs}/blob/main/crates/arrolio/tests/fixtures/stream/golden/page_events.jsonl`}>page events</a></td>
+          </tr>
+          <tr>
+            <td>DesignCraft-derived composition and frame/story model</td>
+            <td>Line-level elastic justify, balanced ragged, tabs, rules and optical hang; typed frame
+              document (spreads/pages/items/threads/styles/swatches/stories/notes/tables/anchors);
+              CJK ruby/kenten/warichu/mojikumi/shatai/grid; frame chain, anchored wrap, notes, table
+              splitting and vertical justification; attribution recorded for MIT/Apache-2.0 sources</td>
+            <td><a href={`${rs}/blob/main/crates/arrolio/src/compose.rs`}>compose.rs</a> ·
+              <a href={`${rs}/blob/main/crates/arrolio/src/frame_document.rs`}>frame_document.rs</a> ·
+              <a href={`${rs}/blob/main/crates/arrolio/src/cjk_compose.rs`}>cjk_compose.rs</a> ·
+              <a href={`${rs}/pull/214`}>frame composition PR #214</a></td>
+          </tr>
+          <tr>
+            <td>FOP vertical/CJK port and AXF compatibility</td>
+            <td>Japanese kanji page-number formatter (FOP-compatible), page-number tokens and
+              citations, writing-mode propagation, vertical page furniture (upright kanji, rotated
+              Latin), pinned <code>PDFVert.fo</code> PSM/PPS/PDF golden; 186-entry AXF catalog
+              (mapped 4, preserved 106, unsupported 76) with typed diagnostics</td>
+            <td><a href={`${rs}/blob/main/docs/fop-vertical-cjk.md`}>FOP vertical/CJK</a> ·
+              <a href={`${rs}/blob/main/docs/axf-compatibility.md`}>AXF compatibility</a> ·
+              <a href={`${rs}/blob/main/crates/arrolio/tests/fixtures/golden/fop_pdfvert.json`}>PDFVert golden</a></td>
+          </tr>
+          <tr>
+            <td>Java-free FO-XML → PDF path and prepress boundary</td>
+            <td>Pure-Rust <code>fo_pdf::render_pdf</code> compiles XSL-FO 1.1 with base dir and font
+              directories, lays out PSM/PPS, emits optional layout-stream JSONL and renders through
+              eikogram-pdf (PDF/A-4, PDF/UA-2, WTPDF, PDF/A-2b, PDF/X-4, PDF/X-1a:2003 where the
+              content is already CMYK/flattened); CLI, C ABI, wasm and Ruby native entry points;
+              eikogram-pdf 0.1.4 supplies prepress and attachments APIs; XSLT 2.0/3.0 transforms
+              remain the leptris/moxml workstream</td>
+            <td><a href={`${rs}/blob/main/docs/fo-pdf-api.md`}>FO-XML→PDF contract</a> ·
+              <a href={`${rs}/pull/213`}>arrolio-rs PR #213</a> ·
+              <a href="https://github.com/eikogram/eikogram-pdf/pull/53">eikogram-pdf prepress</a></td>
+          </tr>
+          <tr>
+            <td>Stack ownership, MSRV and competitive audit</td>
+            <td>RACI and dependency direction; Rust 1.95 MSRV; omnizip-only ZIP; leptris/moxml-only
+              XML; Java FOP/Saxon preserved for parity only; DesignCraft v0.23.0 competitive audit and
+              honest SOTA verdict with claim qualification</td>
+            <td><a href="https://github.com/arrolio/design/blob/main/15-wave2-stack-architecture.md">design 15</a> ·
+              <a href="https://github.com/arrolio/design/blob/main/16-wave2-stream-frame-extensions.md">design 16</a> ·
+              <a href="https://github.com/arrolio/design/blob/main/17-competitive-audit-designcraft.md">design 17</a> ·
+              <a href="https://github.com/arrolio/docs/blob/main/sources/arrolio-wave2-extensions.adoc">RS 1005</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The consolidated <a href={`${rs}/blob/main/scripts/parity_gate.sh`}><code>parity_gate.sh</code></a>
+      runs layout goldens, determinism gates, PDF conformance, AXF, stream protocol, vertical/CJK,
+      visual diff, composition, OIML parity and performance budget targets; the
+      <a href={`${rs}/blob/main/docs/parity-gate.md`}>parity gate policy</a> records baselines and
+      known blockers honestly.
     </p>
   </section>
 
