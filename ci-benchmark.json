@@ -1,6 +1,6 @@
 {
   "tool": "arrolio-benchmark",
-  "arrolio": "0.1.33",
+  "arrolio": "0.1.34",
   "input": "crates/arrolio/tests/fixtures/sample.xml",
   "flavor": "crates/arrolio/tests/fixtures/flavors/sample",
   "conformance": "pdfa4",
@@ -11,21 +11,21 @@
   "diagnostics": 0,
   "stable": true,
   "layout_ms": {
-    "min": 583.529,
-    "median": 591.941,
-    "p95": 602.137,
-    "max": 602.137,
-    "mean": 592.258
+    "min": 576.559,
+    "median": 591.411,
+    "p95": 597.67,
+    "max": 597.67,
+    "mean": 587.541
   },
   "render_pdf_ms": {
-    "min": 931.123,
-    "median": 945.935,
-    "p95": 947.767,
-    "max": 947.767,
-    "mean": 942.161
+    "min": 914.137,
+    "median": 928.899,
+    "p95": 941.518,
+    "max": 941.518,
+    "mean": 928.316
   },
-  "commit": "f14988f7ec8c602964b7d408dba9bc8cdac8f11a",
-  "measured_at": "2027-01-02T16:06:24+00:00",
-  "run_url": "https://github.com/arrolio/arrolio-rs/actions/runs/53319829673",
+  "commit": "cbee16d1eae56aa2afa8bf1b2844cdf5887cefc9",
+  "measured_at": "2027-01-02T16:23:03+00:00",
+  "run_url": "https://github.com/arrolio/arrolio-rs/actions/runs/53323528806",
   "runner": "GitHub Actions ubuntu-latest (shared runner)"
 }
