@@ -11,21 +11,21 @@
   "diagnostics": 0,
   "stable": true,
   "layout_ms": {
-    "min": 856.952,
-    "median": 866.038,
-    "p95": 907.046,
-    "max": 907.046,
-    "mean": 871.337
+    "min": 810.551,
+    "median": 834.526,
+    "p95": 861.897,
+    "max": 861.897,
+    "mean": 837.014
   },
   "render_pdf_ms": {
-    "min": 1377.535,
-    "median": 1381.862,
-    "p95": 1420.675,
-    "max": 1420.675,
-    "mean": 1393.851
+    "min": 1339.888,
+    "median": 1344.977,
+    "p95": 1365.184,
+    "max": 1365.184,
+    "mean": 1348.556
   },
-  "commit": "4451779c292258a6a009a688e7ad6091bd95190a",
-  "measured_at": "2027-01-02T15:07:43+00:00",
-  "run_url": "https://github.com/arrolio/arrolio-rs/actions/runs/53313556716",
+  "commit": "844ed8cc7163bf6f0e320d3a50ef5b7423ed1a82",
+  "measured_at": "2027-01-02T15:43:38+00:00",
+  "run_url": "https://github.com/arrolio/arrolio-rs/actions/runs/53318134622",
   "runner": "GitHub Actions ubuntu-latest (shared runner)"
 }
